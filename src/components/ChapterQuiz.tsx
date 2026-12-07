@@ -452,7 +452,7 @@ export default function ChapterQuiz({ chapterId, chapterTitle, thematicGroup = 1
                         {correction.tip && (
                           <p className="text-muted-foreground italic mt-2 flex items-start gap-1">
                             <Lightbulb className="w-4 h-4 shrink-0 mt-0.5" />
-                            {correction.tip}
+                            <span dir="auto">{correction.tip}</span>
                           </p>
                         )}
                       </div>
@@ -551,7 +551,7 @@ export default function ChapterQuiz({ chapterId, chapterTitle, thematicGroup = 1
                 >
                   <p className="text-sm text-blue-600 dark:text-blue-400 flex items-center gap-2">
                     <Lightbulb className="w-4 h-4" />
-                    {currentQuestion.hint}
+                    <span dir="auto">{currentQuestion.hint}</span>
                   </p>
                 </motion.div>
               )}

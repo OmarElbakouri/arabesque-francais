@@ -52,6 +52,8 @@ import {
 
 interface VoiceQuizProps {
   chapterId?: number;
+  /** Course language: "en" for the English course, French otherwise. */
+  language?: string;
   chapterTitle?: string;
   thematicGroup?: number;
 }
@@ -129,7 +131,7 @@ const VoiceOrb = ({ mode }: { mode: 'speaking' | 'listening' | 'processing' | 'i
   );
 };
 
-export default function VoiceQuiz({ chapterId, chapterTitle, thematicGroup: propThematicGroup }: VoiceQuizProps) {
+export default function VoiceQuiz({ chapterId, chapterTitle, thematicGroup: propThematicGroup, language }: VoiceQuizProps) {
   // State
   const [state, setState] = useState<ConversationState>('start');
   const [isLoading, setIsLoading] = useState(false);
@@ -141,6 +143,8 @@ export default function VoiceQuiz({ chapterId, chapterTitle, thematicGroup: prop
 
   // Data
   const [session, setSession] = useState<VoiceQuizSessionResponse | null>(null);
+  // Captions follow the course language; the English course mixes English with Arabic explanations.
+  const spokenLang = (session?.language ?? language) === 'en' ? 'en' : 'fr';
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
   const [recoverable, setRecoverable] = useState<VoiceQuizSessionResponse | null>(null);
   const [currentQuestion, setCurrentQuestion] = useState<VoiceQuizQuestion | null>(null);
@@ -647,7 +651,7 @@ export default function VoiceQuiz({ chapterId, chapterTitle, thematicGroup: prop
             exit={{ opacity: 0, y: -20 }}
             key={displayedText.substring(0, 30)}
           >
-            <p dir="ltr" lang="fr" className="text-lg md:text-xl text-foreground font-medium leading-relaxed">
+            <p dir={spokenLang === 'en' ? 'auto' : 'ltr'} lang={spokenLang} className="text-lg md:text-xl text-foreground font-medium leading-relaxed">
               {secondsLeft !== null && <span className="block text-sm font-medium mb-2" role="timer">Temps restant : {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, '0')}{secondsLeft <= 120 && secondsLeft > 0 ? ' · Votre session se termine bientôt' : ''}</span>}{displayedText}
             </p>
           </motion.div>

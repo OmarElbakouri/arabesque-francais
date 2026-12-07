@@ -22,6 +22,8 @@ export interface VoiceQuizQuestion {
 }
 
 export interface VoiceQuizSessionResponse {
+  /** Language of the session's course: "fr" or "en". */
+  language?: string;
   expiresAt?: string;
   remainingSeconds?: number;
   sessionId: number;

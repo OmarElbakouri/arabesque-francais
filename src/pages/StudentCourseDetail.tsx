@@ -1038,6 +1038,7 @@ export default function StudentCourseDetail() {
                       <TabsContent value="vocal-exercise" className="mt-0">
                         <VocalExercise
                           key={`vocal-${selectedChapter.id}`}
+                          language={course?.language}
                           chapterId={selectedChapter.id}
                           chapterTitle={selectedChapter.title}
                           thematicGroup={Math.min(Math.max(Math.ceil((selectedChapter.orderIndex || 1) / 5), 1), 6)}
@@ -1050,6 +1051,7 @@ export default function StudentCourseDetail() {
                       <TabsContent value="voice-quiz" className="mt-0">
                         <VoiceQuiz
                           key={`voice-${selectedChapter.id}`}
+                          language={course?.language}
                           chapterId={selectedChapter.id}
                           chapterTitle={selectedChapter.title}
                           thematicGroup={Math.min(Math.max(Math.ceil((selectedChapter.orderIndex || 1) / 5), 1), 6)}

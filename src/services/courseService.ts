@@ -14,6 +14,7 @@ export interface Course {
 // Nouvelles interfaces pour les APIs publiques
 export interface CoursePublic {
   id: number;
+  language?: string;
   name: string;
   description: string;
   level: string;
@@ -50,6 +51,8 @@ export interface ChapterPublic {
 
 export interface StudentCourseDTO {
   id: number;
+  /** Language taught: "fr" (default) or "en" for English Professional Communication. */
+  language?: string;
   name: string;
   description: string;
   imageUrl: string | null;

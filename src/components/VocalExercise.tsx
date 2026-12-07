@@ -42,6 +42,8 @@ import {
 
 interface VocalExerciseProps {
     chapterId: number;
+    /** Course language: "en" for the English course, French otherwise. */
+    language?: string;
     chapterTitle: string;
     thematicGroup?: number;
 }
@@ -74,7 +76,8 @@ const questionTypeIcons: Record<QuestionType, React.ReactNode> = {
     REORGANISER_MOTS: <ArrowRight className="w-4 h-4" />
 };
 
-export default function VocalExercise({ chapterId, chapterTitle, thematicGroup = 1 }: VocalExerciseProps) {
+export default function VocalExercise({ chapterId, chapterTitle, thematicGroup = 1, language }: VocalExerciseProps) {
+    const speechLocale = language === 'en' ? 'en-US' : 'fr-FR';
     // State
     const [state, setState] = useState<ExerciseState>('idle');
     const [session, setSession] = useState<QuizSessionDTO | null>(null);
@@ -129,7 +132,7 @@ export default function VocalExercise({ chapterId, chapterTitle, thematicGroup =
         const recognition = new SpeechRecognition();
         recognition.continuous = false;
         recognition.interimResults = true;
-        recognition.lang = 'fr-FR'; // French language
+        recognition.lang = speechLocale; // the course's language
 
         recognition.onresult = (event: any) => {
             let finalTranscript = '';
@@ -160,7 +163,7 @@ export default function VocalExercise({ chapterId, chapterTitle, thematicGroup =
         };
 
         return recognition;
-    }, []);
+    }, [speechLocale]);
 
     // Start quiz
     const handleStartQuiz = async () => {
@@ -312,7 +315,7 @@ export default function VocalExercise({ chapterId, chapterTitle, thematicGroup =
         if ('speechSynthesis' in window) {
             window.speechSynthesis.cancel();
             const utterance = new SpeechSynthesisUtterance(text);
-            utterance.lang = 'fr-FR';
+            utterance.lang = speechLocale;
             utterance.rate = 0.9;
             window.speechSynthesis.speak(utterance);
         }
@@ -568,7 +571,7 @@ export default function VocalExercise({ chapterId, chapterTitle, thematicGroup =
                                                 {correction.tip && (
                                                     <p className="text-muted-foreground italic mt-2 flex items-start gap-1">
                                                         <Lightbulb className="w-4 h-4 shrink-0 mt-0.5" />
-                                                        {correction.tip}
+                                                        <span dir="auto">{correction.tip}</span>
                                                     </p>
                                                 )}
                                             </div>
@@ -656,7 +659,7 @@ export default function VocalExercise({ chapterId, chapterTitle, thematicGroup =
                                 <div className="bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900 rounded-lg p-3">
                                     <p className="text-sm text-blue-600 dark:text-blue-400 flex items-center gap-2">
                                         <Lightbulb className="w-4 h-4" />
-                                        {currentQuestion.hint}
+                                        <span dir="auto">{currentQuestion.hint}</span>
                                     </p>
                                 </div>
                             )}
