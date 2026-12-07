@@ -84,6 +84,10 @@ export interface StudentChapterDTO {
   duration: number | null;
   completed: boolean;
   completedAt: string | null;
+  /** The chapter has an AI voice tutor ("Communication" tab). */
+  hasVoiceTutor?: boolean;
+  /** False for voice-only chapters (e.g. "Learn" chapters): no written quiz tab. */
+  writtenQuiz?: boolean;
   // Ancienne structure avec leçons (peut être vide)
   totalLessons: number;
   completedLessons: number;

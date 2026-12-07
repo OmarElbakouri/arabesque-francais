@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
   Play,
@@ -63,6 +63,7 @@ export default function StudentCourseDetail() {
   const [selectedLesson, setSelectedLesson] = useState<StudentLessonDTO | null>(null);
   const [markingComplete, setMarkingComplete] = useState<number | null>(null);
   const [activeTab, setActiveTab] = useState('description');
+  const tabsRef = useRef<HTMLDivElement>(null);
   const setCourseContext = useCourseContextStore((s) => s.setCourseContext);
   const clearCourseContext = useCourseContextStore((s) => s.clearCourseContext);
 
@@ -437,6 +438,31 @@ export default function StudentCourseDetail() {
     (c) => !c.videoUrl && (c.lessons || []).every((l) => !l.videoUrl)
   );
 
+  // Chapters without a video but with an AI voice tutor open on a "start with the tutor" call to action.
+  // Labels are in Arabic for courses explained in Arabic ("en", "fr-ar"), in French otherwise.
+  const explainsInArabic = course.language === 'en' || course.language === 'fr-ar';
+  const tutorCta = (chapter: StudentChapterDTO) => {
+    const learn = chapter.writtenQuiz === false;
+    if (explainsInArabic) {
+      return {
+        title: learn ? 'ابدأ التعلّم مع المدرّب الذكي' : 'ابدأ التدريب مع المدرّب الذكي',
+        subtitle: learn ? 'استمع إلى الشرح، ثم كرّر كل عبارة بصوتك.' : 'طبّق ما تعلّمته في محادثة حقيقية.',
+        button: learn ? 'ابدأ الآن' : 'ابدأ التدريب',
+        dir: 'rtl' as const,
+      };
+    }
+    return {
+      title: learn ? 'Apprendre avec le tuteur IA' : "S'entraîner avec le tuteur IA",
+      subtitle: learn ? 'Écoute, répète et parle à voix haute.' : 'Mets en pratique ce que tu as appris.',
+      button: 'Commencer',
+      dir: 'ltr' as const,
+    };
+  };
+  const startWithTutor = () => {
+    setActiveTab('voice-quiz');
+    requestAnimationFrame(() => tabsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  };
+
   // Calculate progress
   const completedChapters = (course.chapters || []).filter(c => c.completed).length;
   const totalChapters = (course.chapters || []).length;
@@ -780,7 +806,36 @@ export default function StudentCourseDetail() {
               {/* No video: representative illustration for video-less courses,
                   otherwise the neutral placeholder */}
               {!getCurrentVideoUrl() && (
-                courseHasNoVideos ? (
+                selectedChapter.hasVoiceTutor && !selectedChapter.locked && isLastLesson() ? (
+                  (() => {
+                    const cta = tutorCta(selectedChapter);
+                    return (
+                      <div className="relative rounded-3xl overflow-hidden mb-6 shadow-2xl shadow-black/50 border border-purple-500/30 bg-gradient-to-br from-slate-800 via-slate-900 to-purple-950/60">
+                        <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-purple-500/20 blur-3xl" />
+                        <div className="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-primary/20 blur-3xl" />
+                        <div dir={cta.dir} className="relative aspect-video w-full flex flex-col items-center justify-center text-center px-6">
+                          <button
+                            type="button"
+                            onClick={startWithTutor}
+                            aria-label={cta.title}
+                            className="group relative mb-5 w-24 h-24 rounded-full bg-gradient-to-br from-purple-500 to-primary flex items-center justify-center shadow-lg shadow-purple-500/40 transition-transform hover:scale-105 focus:outline-none focus-visible:ring-4 focus-visible:ring-purple-400/50"
+                          >
+                            <span className="absolute inset-0 rounded-full bg-purple-500/40 animate-ping opacity-40" />
+                            <Mic className="relative h-10 w-10 text-white" />
+                          </button>
+                          <h3 className="text-xl md:text-2xl font-bold text-white mb-2">{cta.title}</h3>
+                          <p className="text-slate-300 mb-5 max-w-md">{cta.subtitle}</p>
+                          <Button
+                            onClick={startWithTutor}
+                            className="rounded-xl px-8 bg-gradient-to-r from-purple-500 to-primary hover:from-purple-400 hover:to-primary/90 text-white border-0 shadow-lg shadow-purple-500/30"
+                          >
+                            {cta.button}
+                          </Button>
+                        </div>
+                      </div>
+                    );
+                  })()
+                ) : courseHasNoVideos ? (
                   <div className="relative rounded-3xl overflow-hidden mb-6 shadow-2xl shadow-black/50 border border-slate-700/50">
                     <div className="absolute -inset-1 bg-gradient-to-r from-primary/40 to-secondary/40 rounded-3xl blur-xl opacity-30" />
                     <img
@@ -856,7 +911,7 @@ export default function StudentCourseDetail() {
               </div>
 
               {/* Content Tabs */}
-              <Card className="border-0 shadow-xl bg-slate-800/50 backdrop-blur-sm overflow-hidden">
+              <Card ref={tabsRef} className="border-0 shadow-xl bg-slate-800/50 backdrop-blur-sm overflow-hidden scroll-mt-20">
                 <Tabs key={`tabs-${selectedChapter.id}`} value={activeTab} onValueChange={setActiveTab} className="w-full">
                   <TabsList className="w-full justify-start bg-slate-900/50 rounded-none p-0 h-auto border-b border-slate-700/50 flex-wrap">
                     <TabsTrigger
@@ -883,20 +938,25 @@ export default function StudentCourseDetail() {
                     {/* Quiz IA and Voice Quiz - Only show on last lesson of chapter */}
                     {isLastLesson() && (
                       <>
-                        <TabsTrigger
-                          value="quiz"
-                          className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-white px-6 py-4 text-slate-400"
-                        >
-                          <Sparkles className="w-4 h-4 ml-2" />
-                          Exercice
-                        </TabsTrigger>
-                        <TabsTrigger
-                          value="vocal-exercise"
-                          className="rounded-none border-b-2 border-transparent data-[state=active]:border-purple-500 data-[state=active]:bg-transparent data-[state=active]:text-purple-400 px-6 py-4 text-slate-400"
-                        >
-                          <Mic className="w-4 h-4 ml-2 text-purple-400" />
-                          ExerciceParVocale
-                        </TabsTrigger>
+                        {/* Voice-only chapters ("Learn") have no written or spoken quiz */}
+                        {selectedChapter.writtenQuiz !== false && (
+                          <>
+                            <TabsTrigger
+                              value="quiz"
+                              className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-white px-6 py-4 text-slate-400"
+                            >
+                              <Sparkles className="w-4 h-4 ml-2" />
+                              Exercice
+                            </TabsTrigger>
+                            <TabsTrigger
+                              value="vocal-exercise"
+                              className="rounded-none border-b-2 border-transparent data-[state=active]:border-purple-500 data-[state=active]:bg-transparent data-[state=active]:text-purple-400 px-6 py-4 text-slate-400"
+                            >
+                              <Mic className="w-4 h-4 ml-2 text-purple-400" />
+                              ExerciceParVocale
+                            </TabsTrigger>
+                          </>
+                        )}
                         <TabsTrigger
                           value="voice-quiz"
                           className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-white px-6 py-4 text-slate-400"
@@ -1022,7 +1082,7 @@ export default function StudentCourseDetail() {
                     </TabsContent>
 
                     {/* Quiz IA Tab - Only on last lesson */}
-                    {isLastLesson() && (
+                    {isLastLesson() && selectedChapter.writtenQuiz !== false && (
                       <TabsContent value="quiz" className="mt-0">
                         <ChapterQuiz
                           key={`quiz-${selectedChapter.id}`}
@@ -1034,7 +1094,7 @@ export default function StudentCourseDetail() {
                     )}
 
                     {/* Vocal Exercise Tab - Only on last lesson */}
-                    {isLastLesson() && (
+                    {isLastLesson() && selectedChapter.writtenQuiz !== false && (
                       <TabsContent value="vocal-exercise" className="mt-0">
                         <VocalExercise
                           key={`vocal-${selectedChapter.id}`}
