@@ -643,7 +643,9 @@ export default function VoiceQuiz({ chapterId, chapterTitle, thematicGroup: prop
         ) : <VoiceOrb mode={getOrbMode()} />}
 
         {/* Subtitle / Speech Text */}
-        {displayedText && (state === 'ai_speaking' || state === 'audio_blocked' || state === 'user_turn' || state === 'finished') && (
+        {/* The tutor's last message stays visible while the learner records and while the answer is analysed,
+            until the next reply replaces it. */}
+        {displayedText && ['ai_speaking', 'audio_blocked', 'user_turn', 'recording', 'processing', 'retry_analysis', 'finished'].includes(state) && (
           <motion.div
             className={`text-center ${PILL} ${CLASSROOM ? 'max-h-[30dvh] overflow-y-auto' : ''}`}
             initial={{ opacity: 0, y: 20 }}
