@@ -499,7 +499,7 @@ export async function checkVoiceQuizAccess(): Promise<VoiceQuizAccessInfo> {
       remaining: -1,
       limit: -1,
       used: 0,
-      maxMinutes: 15,
+      maxMinutes: 20,
       ttsEnabled: true,
       planName: 'VIP'
     };

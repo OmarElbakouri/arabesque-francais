@@ -219,7 +219,7 @@ export default function VoiceQuiz({ chapterId, chapterTitle, thematicGroup: prop
     playerRef.current?.stop();
     if (isRecording) stopRecording();
     completed.current = true;
-    setError('Les 15 minutes sont écoulées. Vous pouvez consulter le bilan puis démarrer une nouvelle session.');
+    setError('Le temps de la session est écoulé. Vous pouvez consulter le bilan puis démarrer une nouvelle session.');
     setState('finished');
   }, [secondsLeft, session, state, isRecording, stopRecording]);
 
