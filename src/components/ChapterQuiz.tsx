@@ -1,4 +1,5 @@
 import { AllowanceStatus } from '@/components/AllowanceStatus';
+import { explanationDir, MixedText } from '@/lib/textDirection';
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
@@ -44,6 +45,8 @@ interface ChapterQuizProps {
   chapterId: number;
   chapterTitle: string;
   thematicGroup?: number; // 1-6, defaults to 1 if not provided
+  /** Course language ("en", "fr-ar", French otherwise): hints and tips follow its explanation direction. */
+  language?: string;
 }
 
 type QuizState = 'idle' | 'loading' | 'practice' | 'submitting' | 'results';
@@ -74,7 +77,9 @@ const questionTypeIcons: Record<QuestionType, React.ReactNode> = {
   REORGANISER_MOTS: <ArrowRight className="w-4 h-4" />
 };
 
-export default function ChapterQuiz({ chapterId, chapterTitle, thematicGroup = 1 }: ChapterQuizProps) {
+export default function ChapterQuiz({ chapterId, chapterTitle, thematicGroup = 1, language }: ChapterQuizProps) {
+  // Questions and answers are in the language learned (left-to-right); hints and tips follow the course.
+  const explDir = explanationDir(language);
   const [state, setState] = useState<QuizState>('idle');
   const [session, setSession] = useState<QuizSessionDTO | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -427,7 +432,7 @@ export default function ChapterQuiz({ chapterId, chapterTitle, thematicGroup = 1
                           </Badge>
                         )}
                       </div>
-                      <p className="text-sm font-medium mb-2">{question?.text}</p>
+                      <p dir="ltr" className="text-sm font-medium mb-2">{question?.text}</p>
                       <div className="text-sm space-y-1">
                         <p>
                           <span className="text-muted-foreground">Votre réponse:</span>{' '}
@@ -438,21 +443,21 @@ export default function ChapterQuiz({ chapterId, chapterTitle, thematicGroup = 1
                                 ? 'text-yellow-600 dark:text-yellow-400'
                                 : 'text-red-600 dark:text-red-400'
                           }>
-                            {userAnswer}
+                            <bdi dir="ltr">{userAnswer}</bdi>
                           </span>
                         </p>
                         {!correction.isCorrect && (
                           <p>
                             <span className="text-muted-foreground">Réponse correcte:</span>{' '}
                             <span className="text-green-600 dark:text-green-400">
-                              {correction.suggestedAnswer}
+                              <bdi dir="ltr">{correction.suggestedAnswer}</bdi>
                             </span>
                           </p>
                         )}
                         {correction.tip && (
                           <p className="text-muted-foreground italic mt-2 flex items-start gap-1">
                             <Lightbulb className="w-4 h-4 shrink-0 mt-0.5" />
-                            <span dir="auto">{correction.tip}</span>
+                            <MixedText dir={explDir} text={correction.tip} className="flex-1" />
                           </p>
                         )}
                       </div>
@@ -526,7 +531,7 @@ export default function ChapterQuiz({ chapterId, chapterTitle, thematicGroup = 1
               className="space-y-6"
             >
               {/* Question text */}
-              <h3 className="text-xl font-semibold">{currentQuestion.text}</h3>
+              <h3 dir="ltr" className="text-xl font-semibold text-left">{currentQuestion.text}</h3>
 
               {/* Hint section */}
               {currentQuestion.hint && currentQuestion.requiresTyping && (
@@ -551,7 +556,7 @@ export default function ChapterQuiz({ chapterId, chapterTitle, thematicGroup = 1
                 >
                   <p className="text-sm text-blue-600 dark:text-blue-400 flex items-center gap-2">
                     <Lightbulb className="w-4 h-4" />
-                    <span dir="auto">{currentQuestion.hint}</span>
+                    <MixedText dir={explDir} text={currentQuestion.hint} className="flex-1" />
                   </p>
                 </motion.div>
               )}
@@ -611,7 +616,7 @@ export default function ChapterQuiz({ chapterId, chapterTitle, thematicGroup = 1
                         >
                           {String.fromCharCode(65 + index)}
                         </div>
-                        <span className="flex-1">{option}</span>
+                        <span dir="ltr" className="flex-1 text-left">{option}</span>
                         {currentAnswer === option && (
                           <CheckCircle2 className="w-5 h-5 text-primary" />
                         )}

@@ -1,4 +1,5 @@
 import { clearPendingAi } from '@/lib/aiRequest';
+import { dirOf, explanationDir, MixedText } from '@/lib/textDirection';
 import { AllowanceStatus } from '@/components/AllowanceStatus';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
@@ -149,6 +150,9 @@ export default function VoiceQuiz({ chapterId, chapterTitle, thematicGroup: prop
   const [recoverable, setRecoverable] = useState<VoiceQuizSessionResponse | null>(null);
   const [currentQuestion, setCurrentQuestion] = useState<VoiceQuizQuestion | null>(null);
   const [displayedText, setDisplayedText] = useState<string>(''); // Text being spoken by AI
+  // Courses explained in Arabic: a line with an Arabic explanation reads right-to-left; a line only in the language
+  // learned (role-play) stays left-to-right. "fr-ar" is only known from the course, the session reports "fr".
+  const textDir = explanationDir(language ?? session?.language) === 'rtl' ? dirOf(displayedText) : 'ltr';
   const [summary, setSummary] = useState<SessionSummary | null>(null);
 
   // Filters
@@ -653,9 +657,13 @@ export default function VoiceQuiz({ chapterId, chapterTitle, thematicGroup: prop
             exit={{ opacity: 0, y: -20 }}
             key={displayedText.substring(0, 30)}
           >
-            <p dir={spokenLang === 'en' ? 'auto' : 'ltr'} lang={spokenLang} className="text-lg md:text-xl text-foreground font-medium leading-relaxed">
-              {secondsLeft !== null && <span className="block text-sm font-medium mb-2" role="timer">Temps restant : {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, '0')}{secondsLeft <= 120 && secondsLeft > 0 ? ' · Votre session se termine bientôt' : ''}</span>}{displayedText}
-            </p>
+            {secondsLeft !== null && <span dir="ltr" lang="fr" className="block text-sm font-medium mb-2" role="timer">Temps restant : {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, '0')}{secondsLeft <= 120 && secondsLeft > 0 ? ' · Votre session se termine bientôt' : ''}</span>}
+            {/* Courses explained in Arabic: the line reads right-to-left, English or French phrases isolated in it */}
+            {textDir === 'rtl' ? (
+              <MixedText as="p" dir="rtl" text={displayedText} className="text-lg md:text-xl text-foreground font-medium leading-relaxed" />
+            ) : (
+              <p dir="ltr" lang={spokenLang} className="text-lg md:text-xl text-foreground font-medium leading-relaxed">{displayedText}</p>
+            )}
           </motion.div>
         )}
       </div>

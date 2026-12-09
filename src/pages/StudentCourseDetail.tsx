@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { ChapterTitle, MixedText, dirOf } from '@/lib/textDirection';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
   Play,
@@ -607,9 +608,9 @@ export default function StudentCourseDetail() {
                             </Badge>
                           )}
                         </div>
-                        <h3 className={`font-semibold text-sm truncate ${selectedChapter?.id === chapter.id ? 'text-white' : 'text-slate-200'
+                        <h3 className={`font-semibold text-sm min-w-0 ${selectedChapter?.id === chapter.id ? 'text-white' : 'text-slate-200'
                           }`}>
-                          {chapter.title}
+                          <ChapterTitle title={chapter.title} truncate />
                         </h3>
                         {chapter.duration && (
                           <p className="text-xs text-slate-500 mt-1 flex items-center gap-1">
@@ -708,7 +709,9 @@ export default function StudentCourseDetail() {
                     </Badge>
                   )}
                 </div>
-                <h1 className="text-3xl font-black text-white mb-2">{selectedChapter.title}</h1>
+                <h1 className="text-3xl font-black text-white mb-2">
+                  <ChapterTitle title={selectedChapter.title} subClassName="text-base font-medium text-slate-400 mt-1" />
+                </h1>
                 {/* Show current lesson title if a lesson is selected */}
                 {selectedLesson && (
                   <p className="text-lg text-secondary font-semibold mb-1">{selectedLesson.title}</p>
@@ -972,7 +975,7 @@ export default function StudentCourseDetail() {
                     <TabsContent value="description" className="mt-0">
                       <div className="prose prose-invert max-w-none">
                         {selectedChapter.description ? (
-                          <p className="text-slate-300 leading-relaxed">{selectedChapter.description}</p>
+                          <MixedText as="p" dir={dirOf(selectedChapter.description)} text={selectedChapter.description} className="text-slate-300 leading-relaxed" />
                         ) : (
                           <p className="text-slate-500">Aucune description disponible pour ce chapitre.</p>
                         )}
@@ -1086,6 +1089,7 @@ export default function StudentCourseDetail() {
                       <TabsContent value="quiz" className="mt-0">
                         <ChapterQuiz
                           key={`quiz-${selectedChapter.id}`}
+                          language={course?.language}
                           chapterId={selectedChapter.id}
                           chapterTitle={selectedChapter.title}
                           thematicGroup={Math.min(Math.max(Math.ceil((selectedChapter.orderIndex || 1) / 5), 1), 6)}

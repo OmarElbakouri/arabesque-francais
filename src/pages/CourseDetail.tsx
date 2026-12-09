@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { ChapterTitle, MixedText, dirOf } from '@/lib/textDirection';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Play, Lock, Users, Clock, BookOpen, Video, FileText, CheckCircle, ArrowLeft, ArrowRight, Star, Sparkles, Trophy, GraduationCap, Target, Zap, Award } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -402,12 +403,11 @@ export default function CourseDetail() {
                           {/* Chapter Info */}
                           <div className="flex-1 min-w-0">
                             <h4 className={`font-bold mb-1 ${activeChapter === chapter.id ? 'text-white' : ''}`}>
-                              {chapter.title}
+                              <ChapterTitle title={chapter.title} />
                             </h4>
                             {chapter.description && (
-                              <p className={`text-sm line-clamp-1 ${activeChapter === chapter.id ? 'text-white/80' : 'text-muted-foreground'}`}>
-                                {chapter.description}
-                              </p>
+                              <MixedText as="p" dir={dirOf(chapter.description)} text={chapter.description}
+                                className={`text-sm line-clamp-1 ${activeChapter === chapter.id ? 'text-white/80' : 'text-muted-foreground'}`} />
                             )}
                             <div className={`flex items-center gap-4 mt-2 text-xs ${activeChapter === chapter.id ? 'text-white/70' : 'text-muted-foreground'}`}>
                               <div className="flex items-center gap-1">

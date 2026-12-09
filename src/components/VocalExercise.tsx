@@ -1,4 +1,5 @@
 import { AllowanceStatus } from '@/components/AllowanceStatus';
+import { explanationDir, MixedText } from '@/lib/textDirection';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
@@ -78,6 +79,8 @@ const questionTypeIcons: Record<QuestionType, React.ReactNode> = {
 
 export default function VocalExercise({ chapterId, chapterTitle, thematicGroup = 1, language }: VocalExerciseProps) {
     const speechLocale = language === 'en' ? 'en-US' : 'fr-FR';
+    // Questions and answers are in the language learned (left-to-right); hints and tips follow the course.
+    const explDir = explanationDir(language);
     // State
     const [state, setState] = useState<ExerciseState>('idle');
     const [session, setSession] = useState<QuizSessionDTO | null>(null);
@@ -546,7 +549,7 @@ export default function VocalExercise({ chapterId, chapterTitle, thematicGroup =
                                                     </Badge>
                                                 )}
                                             </div>
-                                            <p className="text-sm font-medium mb-2">{question?.text}</p>
+                                            <p dir="ltr" className="text-sm font-medium mb-2">{question?.text}</p>
                                             <div className="text-sm space-y-1">
                                                 <p>
                                                     <span className="text-muted-foreground">Votre réponse (vocale):</span>{' '}
@@ -557,21 +560,21 @@ export default function VocalExercise({ chapterId, chapterTitle, thematicGroup =
                                                                 ? 'text-yellow-600 dark:text-yellow-400'
                                                                 : 'text-red-600 dark:text-red-400'
                                                     }>
-                                                        {userAnswer || '(vide)'}
+                                                        <bdi dir="ltr">{userAnswer || '(vide)'}</bdi>
                                                     </span>
                                                 </p>
                                                 {!correction.isCorrect && (
                                                     <p>
                                                         <span className="text-muted-foreground">Réponse correcte:</span>{' '}
                                                         <span className="text-green-600 dark:text-green-400">
-                                                            {correction.suggestedAnswer}
+                                                            <bdi dir="ltr">{correction.suggestedAnswer}</bdi>
                                                         </span>
                                                     </p>
                                                 )}
                                                 {correction.tip && (
                                                     <p className="text-muted-foreground italic mt-2 flex items-start gap-1">
                                                         <Lightbulb className="w-4 h-4 shrink-0 mt-0.5" />
-                                                        <span dir="auto">{correction.tip}</span>
+                                                        <MixedText dir={explDir} text={correction.tip} className="flex-1" />
                                                     </p>
                                                 )}
                                             </div>
@@ -629,7 +632,7 @@ export default function VocalExercise({ chapterId, chapterTitle, thematicGroup =
                         >
                             {/* Question text */}
                             <div className="flex items-start gap-3">
-                                <h3 className="text-xl font-semibold flex-1">{currentQuestion.text}</h3>
+                                <h3 dir="ltr" className="text-xl font-semibold flex-1 text-left">{currentQuestion.text}</h3>
                                 <Button
                                     variant="ghost"
                                     size="icon"
@@ -647,7 +650,7 @@ export default function VocalExercise({ chapterId, chapterTitle, thematicGroup =
                                     <div className="flex flex-wrap gap-2">
                                         {currentQuestion.options.map((option, i) => (
                                             <Badge key={i} variant="secondary" className="text-sm">
-                                                {String.fromCharCode(65 + i)}. {option}
+                                                {String.fromCharCode(65 + i)}. <bdi dir="ltr">{option}</bdi>
                                             </Badge>
                                         ))}
                                     </div>
@@ -659,7 +662,7 @@ export default function VocalExercise({ chapterId, chapterTitle, thematicGroup =
                                 <div className="bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900 rounded-lg p-3">
                                     <p className="text-sm text-blue-600 dark:text-blue-400 flex items-center gap-2">
                                         <Lightbulb className="w-4 h-4" />
-                                        <span dir="auto">{currentQuestion.hint}</span>
+                                        <MixedText dir={explDir} text={currentQuestion.hint} className="flex-1" />
                                     </p>
                                 </div>
                             )}
