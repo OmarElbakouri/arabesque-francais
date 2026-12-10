@@ -10,13 +10,17 @@ interface SecureImageProps {
   fallback?: React.ReactNode;
 }
 
+// Images shipped with the website itself (public/), e.g. "/course-covers/english-grammar.jpg". They are not on the
+// backend, whose upload folder is wiped on every Render deploy.
+const isBundledAsset = (src: string | null | undefined) => !!src && src.startsWith('/course-covers/');
+
 export function SecureImage({ src, alt, className, fallback }: SecureImageProps) {
   const [imageSrc, setImageSrc] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    if (!src) {
+    if (!src || isBundledAsset(src)) {
       setLoading(false);
       return;
     }
@@ -50,6 +54,10 @@ export function SecureImage({ src, alt, className, fallback }: SecureImageProps)
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [src]);
+
+  if (isBundledAsset(src)) {
+    return <img src={src!} alt={alt} className={className} />;
+  }
 
   if (loading) {
     return (
