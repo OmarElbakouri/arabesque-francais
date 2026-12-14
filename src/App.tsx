@@ -1,50 +1,58 @@
+import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { Navbar } from "./components/Navbar";
-import { Chatbot } from "./components/Chatbot";
-import SubjectSelection from "./pages/SubjectSelection";
-import Index from "./pages/Index";
-import Login from "./pages/Login";
-import Register from "./pages/Register";
-import ForgotPassword from "./pages/ForgotPassword";
-import ResetPassword from "./pages/ResetPassword";
-import OrientationTest from "./pages/OrientationTest";
-import Dashboard from "./pages/Dashboard";
-import Documents from "./pages/Documents";
-import Courses from "./pages/Courses";
-import CourseDetail from "./pages/CourseDetail";
-import StudentCourseDetail from "./pages/StudentCourseDetail";
-import Profile from "./pages/Profile";
-import Messages from "./pages/Messages";
-import Blog from "./pages/Blog";
-import FAQ from "./pages/FAQ";
-import PremiumPlans from "./pages/PremiumPlans";
-import DevicesPage from "./pages/Devices";
-import NotFound from "./pages/NotFound";
+import Landing from "./pages/landing/Landing";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { CommercialRoute } from "./components/CommercialRoute";
-import AdminLayout from "./pages/admin/AdminLayout";
-import CommercialLayout from "./pages/commercial/CommercialLayout";
-import AdminDashboard from "./pages/admin/AdminDashboard";
-import CommercialDashboard from "./pages/commercial/CommercialDashboard";
-import CreateUser from "./pages/commercial/CreateUser";
-import MyUsers from "./pages/commercial/MyUsers";
-import CommercialSettings from "./pages/commercial/Settings";
-import AdminUsers from "./pages/admin/AdminUsers";
-import AdminSales from "./pages/admin/AdminSales";
-import AdminCourses from "./pages/admin/AdminCourses";
-import AdminChapters from "./pages/admin/AdminChapters";
-import AdminDocuments from "./pages/admin/AdminDocuments";
-import AdminPayments from "./pages/admin/AdminPayments";
-import AdminDirectPayments from "./pages/admin/AdminDirectPayments";
-import AdminAICredits from "./pages/admin/AdminAICredits";
-import AdminNotifications from "./pages/admin/AdminNotifications";
-import AdminSettings from "./pages/admin/AdminSettings";
-import AdminPasswordReset from "./pages/admin/AdminPasswordReset";
+
+// Every page except the landing loads on demand, so first-time visitors only download the landing page.
+const Chatbot = lazy(() => import("./components/Chatbot").then(m => ({ default: m.Chatbot })));
+const Login = lazy(() => import("./pages/Login"));
+const Register = lazy(() => import("./pages/Register"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+const OrientationTest = lazy(() => import("./pages/OrientationTest"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Documents = lazy(() => import("./pages/Documents"));
+const Courses = lazy(() => import("./pages/Courses"));
+const CourseDetail = lazy(() => import("./pages/CourseDetail"));
+const StudentCourseDetail = lazy(() => import("./pages/StudentCourseDetail"));
+const Profile = lazy(() => import("./pages/Profile"));
+const Messages = lazy(() => import("./pages/Messages"));
+const Blog = lazy(() => import("./pages/Blog"));
+const FAQ = lazy(() => import("./pages/FAQ"));
+const PremiumPlans = lazy(() => import("./pages/PremiumPlans"));
+const DevicesPage = lazy(() => import("./pages/Devices"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const AdminLayout = lazy(() => import("./pages/admin/AdminLayout"));
+const CommercialLayout = lazy(() => import("./pages/commercial/CommercialLayout"));
+const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
+const CommercialDashboard = lazy(() => import("./pages/commercial/CommercialDashboard"));
+const CreateUser = lazy(() => import("./pages/commercial/CreateUser"));
+const MyUsers = lazy(() => import("./pages/commercial/MyUsers"));
+const CommercialSettings = lazy(() => import("./pages/commercial/Settings"));
+const AdminUsers = lazy(() => import("./pages/admin/AdminUsers"));
+const AdminSales = lazy(() => import("./pages/admin/AdminSales"));
+const AdminCourses = lazy(() => import("./pages/admin/AdminCourses"));
+const AdminChapters = lazy(() => import("./pages/admin/AdminChapters"));
+const AdminDocuments = lazy(() => import("./pages/admin/AdminDocuments"));
+const AdminPayments = lazy(() => import("./pages/admin/AdminPayments"));
+const AdminDirectPayments = lazy(() => import("./pages/admin/AdminDirectPayments"));
+const AdminAICredits = lazy(() => import("./pages/admin/AdminAICredits"));
+const AdminNotifications = lazy(() => import("./pages/admin/AdminNotifications"));
+const AdminSettings = lazy(() => import("./pages/admin/AdminSettings"));
+const AdminPasswordReset = lazy(() => import("./pages/admin/AdminPasswordReset"));
+
+const PageFallback = () => (
+  <div className="flex min-h-screen items-center justify-center">
+    <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+  </div>
+);
 
 const queryClient = new QueryClient();
 
@@ -56,13 +64,15 @@ const App = () => (
       <Sonner />
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         {/* Global Chatbot - appears on all pages for authenticated users */}
-        <Chatbot />
+        <Suspense fallback={null}><Chatbot /></Suspense>
+        <Suspense fallback={<PageFallback />}>
         <Routes>
           {/* Subject Selection - Entry Point */}
-          <Route path="/" element={<SubjectSelection />} />
+          <Route path="/" element={<Landing />} />
 
           {/* Public routes with Navbar */}
-          <Route path="/home" element={<><Navbar /><Index /></>} />
+          <Route path="/home" element={<Navigate to="/" replace />} />
+          <Route path="/landing-preview" element={<Navigate to="/" replace />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -108,6 +118,7 @@ const App = () => (
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </Suspense>
       </BrowserRouter>
     </TooltipProvider>
     </ErrorBoundary>

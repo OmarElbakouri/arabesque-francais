@@ -15,6 +15,7 @@ const CLIPS = byName(import.meta.glob<string>('@/assets/professor-video/*.mp4', 
 const CLIP_NAMES = Object.keys(track.clips) as Clip[];
 const OPEN_CUES = ['D', 'C', 'E'];  // variety when only loudness is known
 const DISSOLVE_MS = 280;
+const HAVE_CURRENT_DATA = 2;
 
 function useReducedMotion() {
   const query = '(prefers-reduced-motion: reduce)';
@@ -34,38 +35,56 @@ function useReducedMotion() {
  * is animated (jaw, lips, opening) from the voice's timed mouth shapes; see mouthWarp.ts.
  * Clips share their first and last frame, so they chain without cuts; urgent changes dissolve quickly.
  * `focus="face"` anchors the top of the frame (head and shoulders) for small boxes.
+ *
+ * Rendering: every frame is composed on ONE canvas. The current clip frame is copied at full size into an
+ * offscreen canvas, the animated mouth is read from and written back into that same canvas, and the result is
+ * scaled onto the visible canvas. Browsers convert video colours differently for on-screen playback and for
+ * canvas reads, so a mouth patch drawn over a playing <video> showed as a darker box; here every visible pixel
+ * takes the same path, and the mouth is always on the exact frame shown. The <video> elements only decode.
  */
 export function ProfessorVideo({ mode, speech, greet = false, focus = 'body' }: {
   mode: TutorMode; speech: SophieSpeech; greet?: boolean; focus?: 'body' | 'face';
 }) {
   const reduced = useReducedMotion();
   const box = useRef<HTMLDivElement>(null);
+  const screen = useRef<HTMLCanvasElement>(null);
   const videos = useRef<Partial<Record<Clip, HTMLVideoElement | null>>>({});
-  const mouthCanvas = useRef<HTMLCanvasElement | null>(null);
   const live = useRef({ mode, speech, reduced });
   live.current = { mode, speech, reduced };
-  const [fit, setFit] = useState({ scale: 0, x: 0, y: 0 });
   const anchorY = focus === 'face' ? 0 : 0.5;
-
-  // The overlay lives in video pixels; map it like object-fit: cover with the same anchor.
-  useEffect(() => {
-    const element = box.current;
-    if (!element) return;
-    const measure = () => {
-      const { width, height } = element.getBoundingClientRect();
-      const s = Math.max(width / track.width, height / track.height);
-      setFit({ scale: s, x: (width - track.width * s) / 2, y: (height - track.height * s) * anchorY });
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [anchorY]);
 
   useEffect(() => {
     if (reduced) return;
+    const canvas = screen.current;
+    const element = box.current;
+    if (!canvas || !element) return;
+    const view = canvas.getContext('2d');
+    // Full-size frame buffer. CPU-backed, since the mouth region is read back from it on every spoken frame.
+    const frame = document.createElement('canvas');
+    frame.width = track.width;
+    frame.height = track.height;
+    const frameContext = frame.getContext('2d', { willReadFrequently: true });
+    if (!view || !frameContext) return;
+    const output = frameContext.createImageData(REGION.width, REGION.height);
+
+    // Size the visible canvas to the box in device pixels; the frame is mapped like object-fit: cover.
+    let fit = { scale: 1, x: 0, y: 0 };
+    const measure = () => {
+      const { width, height } = element.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(width * dpr));
+      canvas.height = Math.max(1, Math.round(height * dpr));
+      const s = Math.max(canvas.width / track.width, canvas.height / track.height);
+      fit = { scale: s, x: (canvas.width - track.width * s) / 2, y: (canvas.height - track.height * s) * anchorY };
+      view.imageSmoothingQuality = 'high';
+      lastDrawn = '';  // force a redraw at the new size
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+
     let director: Director = { greetPending: greet, modeClipDone: false, cycle: 0 };
     let active: Clip = 'idle';
+    let fading: { from: Clip; start: number } | null = null;
     let lastMode = live.current.mode;
     let wasSpeaking = false;
     let raf = 0;
@@ -73,38 +92,19 @@ export function ProfessorVideo({ mode, speech, greet = false, focus = 'body' }: 
     let openCue = 0;
     let pose: MouthPose = REST;
     let last = performance.now();
-    // Reads the mouth area of the current video frame; the visible canvas receives the animated mouth.
-    const reader = document.createElement('canvas');
-    reader.width = REGION.width;
-    reader.height = REGION.height;
-    const readContext = reader.getContext('2d', { willReadFrequently: true });
-    // The canvas mounts once the layout is measured, so its context is picked up on first use.
-    let drawContext: CanvasRenderingContext2D | null = null;
-    let output: ImageData | null = null;
     let envelope: Float32Array | null = null;
     let envelopeClip = '';
-    let stopped = false;
+    let lastDrawn = '';
+    measure();
 
     const show = (clip: Clip, dissolve: boolean) => {
       const next = videos.current[clip];
-      const previousClip = active;
-      const previous = videos.current[previousClip];
       if (!next) return;
+      const previous = active;
       next.currentTime = 0;
-      next.style.transition = dissolve ? `opacity ${DISSOLVE_MS}ms ease` : 'none';
-      next.style.zIndex = '2';
-      if (previous && previous !== next) previous.style.zIndex = '1';
-      const reveal = () => {
-        if (stopped) return;
-        next.style.opacity = '1';
-        // Hide the previous clip once the new one covers it (unless it has been chosen again meanwhile).
-        if (previous && previous !== next) {
-          window.setTimeout(() => {
-            if (active !== previousClip) { previous.style.opacity = '0'; previous.pause(); }
-          }, dissolve ? DISSOLVE_MS : 0);
-        }
-      };
-      void next.play().then(reveal, () => reveal());
+      void next.play().catch(() => {});
+      fading = dissolve && previous !== clip ? { from: previous, start: performance.now() } : null;
+      if (!fading && previous !== clip) videos.current[previous]?.pause();
       active = clip;
     };
 
@@ -131,14 +131,15 @@ export function ProfessorVideo({ mode, speech, greet = false, focus = 'body' }: 
       lastMode = m;
       wasSpeaking = speaking;
 
-      // Mouth: only while audio is audible, only on clips where the mouth is in view.
       const now = performance.now();
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
       const video = videos.current[active];
       const clipTrack = track.clips[active];
-      const frame = video ? Math.min(clipTrack.frames - 1, Math.floor(video.currentTime * clipTrack.fps)) : 0;
-      const offset = clipTrack.offsets[frame] as readonly number[] | null;
+      const frameIndex = video ? Math.min(clipTrack.frames - 1, Math.floor(video.currentTime * clipTrack.fps)) : 0;
+      const offset = clipTrack.offsets[frameIndex] as readonly number[] | null;
+
+      // Mouth: only while audio is audible, only on clips where the mouth is in view.
       let cue = 'X';
       if (s?.cues?.length && MOUTH_CLIPS.has(active) && offset) {
         cue = cueAt(s.cues, s.audio.currentTime) ?? 'X';  // timed shapes from the audio itself
@@ -157,49 +158,61 @@ export function ProfessorVideo({ mode, speech, greet = false, focus = 'body' }: 
         cue = next === 'open' ? OPEN_CUES[openCue] : next === 'half' ? 'B' : 'X';
       } else mouthLevel = 'closed';
       pose = easePose(pose, s ? CUE_POSES[cue] ?? REST : REST, dt);
-      const canvas = mouthCanvas.current;
-      if (canvas && !drawContext) {
-        drawContext = canvas.getContext('2d');
-        output = drawContext?.createImageData(REGION.width, REGION.height) ?? null;
-      }
-      if (canvas && drawContext && readContext && output && video && offset && !isRest(pose)) {
-        const left = LIP.x + offset[0] + REGION.left;
-        const top = LIP.y + offset[1] + REGION.top;
-        readContext.drawImage(video, left, top, REGION.width, REGION.height, 0, 0, REGION.width, REGION.height);
-        renderMouth(readContext.getImageData(0, 0, REGION.width, REGION.height).data, output.data, pose);
-        drawContext.putImageData(output, 0, 0);
-        canvas.style.transform = `translate(${left}px, ${top}px)`;
+
+      // Compose the frame. Skip the work when nothing visible changed (the clips run at 24 fps, the screen faster).
+      const fadeT = fading ? Math.min(1, (now - fading.start) / DISSOLVE_MS) : 1;
+      const from = fading ? videos.current[fading.from] : null;
+      const mouthOn = Boolean(video && offset && !isRest(pose));
+      const key = `${active}:${video?.currentTime}:${fadeT}:${from?.currentTime}:${mouthOn ? `${pose.opening.toFixed(3)},${pose.narrow.toFixed(3)},${pose.teeth.toFixed(2)}` : ''}`;
+      if (video && video.readyState >= HAVE_CURRENT_DATA && key !== lastDrawn) {
+        lastDrawn = key;
+        frameContext.globalAlpha = 1;
+        if (from && fadeT < 1 && from.readyState >= HAVE_CURRENT_DATA) {
+          frameContext.drawImage(from, 0, 0, track.width, track.height);
+          frameContext.globalAlpha = fadeT;
+        }
+        frameContext.drawImage(video, 0, 0, track.width, track.height);
+        frameContext.globalAlpha = 1;
+        if (mouthOn && offset) {
+          const left = LIP.x + offset[0] + REGION.left;
+          const top = LIP.y + offset[1] + REGION.top;
+          const region = frameContext.getImageData(left, top, REGION.width, REGION.height);
+          renderMouth(region.data, output.data, pose);
+          frameContext.putImageData(output, left, top);
+        }
+        view.drawImage(frame, fit.x, fit.y, track.width * fit.scale, track.height * fit.scale);
         canvas.style.opacity = '1';
-      } else if (canvas) canvas.style.opacity = '0';
+      }
+      if (fading && fadeT >= 1) {
+        const finished = fading.from;
+        fading = null;
+        if (finished !== active) videos.current[finished]?.pause();
+      }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => {
-      stopped = true;
       cancelAnimationFrame(raf);
+      observer.disconnect();
       for (const clip of CLIP_NAMES) {
         const v = elements[clip];
         v?.removeEventListener('ended', onEnded);
         v?.pause();
       }
     };
-  }, [greet, reduced]);
+  }, [greet, reduced, anchorY]);
 
   const objectPosition = focus === 'face' ? '50% 0%' : '50% 50%';
   return (
     <div ref={box} role="img" aria-label={`Avatar IA du ${TUTOR_NAME}`} className="relative h-full w-full overflow-hidden bg-[#e9d2bd]">
       <img src={poster} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition }} />
+      {/* Decoders only: kept in the layout (under the canvas) so browsers keep them playing; never shown directly. */}
       {!reduced && CLIP_NAMES.map(clip => (
         <video key={clip} ref={el => { videos.current[clip] = el; }} src={CLIPS[clip]} muted playsInline preload="auto"
           aria-hidden className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition, opacity: 0 }} />
       ))}
-      {fit.scale > 0 && (
-        <div aria-hidden className="pointer-events-none absolute left-0 top-0 z-10"
-          style={{ width: track.width, height: track.height, transformOrigin: '0 0',
-            transform: `translate(${fit.x}px, ${fit.y}px) scale(${fit.scale})` }}>
-          <canvas ref={mouthCanvas} width={REGION.width} height={REGION.height}
-            className="absolute left-0 top-0" style={{ opacity: 0 }} />
-        </div>
+      {!reduced && (
+        <canvas ref={screen} aria-hidden className="absolute inset-0 z-10 h-full w-full" style={{ opacity: 0 }} />
       )}
     </div>
   );

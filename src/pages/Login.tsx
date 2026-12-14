@@ -151,7 +151,7 @@ export default function Login() {
 
           {/* Home button */}
           <div className="mt-4 text-center">
-            <Link to="/home">
+            <Link to="/">
               <Button variant="outline" className="gap-2 hover:bg-primary/10 transition-colors">
                 <Home className="w-4 h-4" />
                 <span>العودة إلى الصفحة الرئيسية</span>

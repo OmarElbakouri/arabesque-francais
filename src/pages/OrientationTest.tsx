@@ -457,7 +457,7 @@ const clearStored = (key: string) => {
 
 // ==================== COMPONENT ====================
 
-const OrientationTest = () => {
+const OrientationTestScreens = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -840,6 +840,10 @@ const OrientationTest = () => {
       }
     } else if (currentStep > 0) {
       setCurrentStep(prev => prev - 1);
+    } else {
+      // First question: leave the test. App pages send learners back here until it is done, so go to the
+      // public home page (its "My courses" button returns to the test).
+      navigate("/");
     }
   };
 
@@ -1116,7 +1120,6 @@ const OrientationTest = () => {
               <Button
                 variant="outline"
                 onClick={handleBack}
-                disabled={currentLevelQuestion === 0}
               >
                 <ArrowLeft className="mr-2 w-4 h-4" />
                 Retour
@@ -1204,7 +1207,6 @@ const OrientationTest = () => {
             <Button
               variant="outline"
               onClick={handleBack}
-              disabled={currentStep === 0}
             >
               <ArrowLeft className="mr-2 w-4 h-4" />
               Retour
@@ -1232,5 +1234,12 @@ const OrientationTest = () => {
     </div>
   );
 };
+
+/** The test is in French: lay it out left to right (the app's global stylesheet sets right to left). */
+const OrientationTest = () => (
+  <div dir="ltr">
+    <OrientationTestScreens />
+  </div>
+);
 
 export default OrientationTest;

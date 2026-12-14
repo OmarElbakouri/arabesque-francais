@@ -1,0 +1,46 @@
+/* Landing page only: every rule is scoped under .landing so the rest of the app is untouched. */
+.landing {
+  --cream: #fff8ee;
+  --cream-deep: #fdeedb;
+  --ink: #1d2a3a;
+  --ink-soft: #55657a;
+  --brand: #4e6a88;      /* deeper take on the logo's blue-grey */
+  --brand-soft: #e5edf6;
+  --gold: #f4b63f;       /* logo gold */
+  --gold-deep: #d99a22;
+  --gold-soft: #fdecc8;
+  --coral: #f27a59;
+  --coral-soft: #fde2d9;
+  --mint: #33a77f;
+  --mint-soft: #d8f2e7;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: 'IBM Plex Sans Arabic', 'Nunito', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.landing .font-display { font-family: 'Baloo Bhaijaan 2', 'Nunito', system-ui, sans-serif; }
+
+/* Friendly "pressable" buttons: a solid lip under the button that compresses on press. */
+.landing .btn-press {
+  box-shadow: 0 4px 0 var(--lip, var(--gold-deep));
+  transition: transform .12s ease, box-shadow .12s ease, background-color .2s ease;
+}
+.landing .btn-press:hover { transform: translateY(-1px); box-shadow: 0 5px 0 var(--lip, var(--gold-deep)); }
+.landing .btn-press:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--lip, var(--gold-deep)); }
+
+.landing .blob { position: absolute; border-radius: 9999px; filter: blur(60px); opacity: .55; pointer-events: none; }
+
+@keyframes landing-float { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
+.landing .float { animation: landing-float 5s ease-in-out infinite; }
+.landing .float-late { animation: landing-float 6s ease-in-out 1.2s infinite; }
+
+@keyframes landing-bar { 0%, 100% { transform: scaleY(.3) } 50% { transform: scaleY(1) } }
+.landing .wave-bar { transform-origin: center; animation: landing-bar .9s ease-in-out infinite; }
+
+@keyframes landing-caret { 50% { opacity: 0 } }
+.landing .caret { animation: landing-caret 1s steps(1) infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .landing .float, .landing .float-late, .landing .wave-bar, .landing .caret { animation: none; }
+  .landing .btn-press { transition: none; }
+}

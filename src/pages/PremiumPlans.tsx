@@ -179,7 +179,7 @@ export default function PremiumPlans() {
                                     الباقة العادية
                                 </Badge>
                                 <div className="flex items-baseline justify-center gap-2 mb-2">
-                                    <span className="text-5xl md:text-6xl font-black text-gray-900">2000</span>
+                                    <span className="text-5xl md:text-6xl font-black text-gray-900">1000</span>
                                     <span className="text-2xl font-bold text-gray-400">درهم</span>
                                 </div>
                             </div>
@@ -213,13 +213,13 @@ export default function PremiumPlans() {
                                 </ul>
                             </div>
 
-                            <a href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent('مرحبا، أريد الاشتراك في الباقة العادية (2000 درهم)')}`} target="_blank" rel="noopener noreferrer" className="block mt-8">
+                            <a href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent('مرحبا، أريد الاشتراك في الباقة العادية (1000 درهم)')}`} target="_blank" rel="noopener noreferrer" className="block mt-8">
                                 <Button
                                     size="lg"
                                     className="w-full bg-gray-900 hover:bg-gray-800 text-white text-lg py-6 rounded-2xl"
                                 >
                                     <MessageCircle className="ml-2 h-5 w-5" />
-                                    ابدأ الآن بـ 2000 درهم
+                                    ابدأ الآن بـ 1000 درهم
                                 </Button>
                             </a>
                         </Card>
@@ -244,7 +244,7 @@ export default function PremiumPlans() {
                                     </Badge>
                                     <div className="flex items-baseline justify-center gap-2 mb-2">
                                         <span className="text-5xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary to-purple-600">
-                                            3000
+                                            1500
                                         </span>
                                         <span className="text-2xl font-bold text-gray-400">درهم</span>
                                     </div>

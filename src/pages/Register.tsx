@@ -228,7 +228,7 @@ export default function Register() {
 
           {/* Return to Home Button */}
           <div className="mt-4 flex justify-center">
-            <Link to="/home">
+            <Link to="/">
               <Button variant="outline" className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors">
                 <Home className="h-4 w-4" />
                 العودة إلى الصفحة الرئيسية
