@@ -4,6 +4,7 @@ import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, BookOpenText, Check, Languages, Mic, Sparkles, X } from 'lucide-react';
 import logoImg from '@/assets/logo.jpg';
 import { useAuthStore } from '@/stores/authStore';
+import { Showcase } from './Showcase';
 import { HeroDemo } from './HeroDemo';
 import { PlacementQuiz } from './PlacementQuiz';
 import { AccountMenu } from './AccountMenu';
@@ -14,6 +15,9 @@ import { COPY, LANGS, type Lang } from './copy';
 import { totalLessons, useCatalog } from './data';
 import { track } from './track';
 import './landing.css';
+
+// Folder of the platform tour (public/landing). Set it to undefined to show the Anas demo in the hero instead.
+const promo: string | undefined = '/landing';
 
 const LANG_KEY = 'bclt_landing_lang';
 const TITLES: Record<Lang, string> = {
@@ -33,6 +37,7 @@ function savedLang(): Lang {
 /** The public landing page: Arabic first, with French and English. */
 export default function Landing() {
   const [lang, setLangState] = useState<Lang>(savedLang);
+  const [watching, setWatching] = useState(false);
   const [quizOpen, setQuizOpen] = useState(false);
   const [pastHero, setPastHero] = useState(false);
   const signedIn = hasLiveSession(useAuthStore(s => s.isAuthenticated));
@@ -69,6 +74,16 @@ export default function Landing() {
   }, []);
 
   const openQuiz = (from: string) => { setQuizOpen(true); track('quiz_open', { from }); };
+
+  const demo = (
+    <div className="relative mx-auto w-full max-w-[410px]">
+      <HeroDemo t={t.demo} initialLang={lang === 'fr' ? 'fr' : 'en'} suspended={watching} />
+      {!promo && <div className="float absolute -end-12 top-44 z-30 hidden items-center gap-2 rounded-2xl bg-white px-3 py-2 text-sm font-semibold shadow-lg ring-1 ring-black/5 sm:flex">
+        <span className="grid h-7 w-7 place-items-center rounded-full bg-[var(--mint-soft)]"><Check className="h-4 w-4 text-[var(--mint)]" /></span>
+        {t.badge}
+      </div>}
+    </div>
+  );
 
   return (
     <MotionConfig reducedMotion="user">
@@ -113,42 +128,40 @@ export default function Landing() {
         <section className="relative">
           <div className="blob -top-20 start-[-8rem] h-80 w-80 bg-[var(--gold-soft)]" />
           <div className="blob top-40 end-[-6rem] h-96 w-96 bg-[var(--brand-soft)]" />
-          <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-10 md:pt-16 lg:grid-cols-[1.15fr_.85fr]">
-            <motion.div {...rise} className="text-center lg:text-start">
-              <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-[var(--brand)] shadow-sm ring-1 ring-black/5">
-                <Sparkles className="h-4 w-4 text-[var(--gold-deep)]" /> {t.hero.badge}
-              </span>
-              <h1 className={`font-display mt-6 font-extrabold leading-[1.2] ${rtl ? 'text-[2.5rem] sm:text-5xl xl:text-[3.6rem]' : 'text-[2.2rem] sm:text-[2.6rem] xl:text-[3.1rem]'}`}>
-                <span className="block">{t.hero.title1}</span>
-                <span className="mt-1 block text-[var(--brand)]">{t.hero.title2}</span>
-              </h1>
-              <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-[var(--ink-soft)] lg:mx-0">{t.hero.sub}</p>
-              <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
-                <button onClick={() => openQuiz('hero')} className="btn-press inline-flex items-center gap-2 rounded-2xl bg-[var(--gold)] px-7 py-4 text-lg font-bold text-[var(--ink)]">
-                  {t.hero.cta} <Arrow className="h-5 w-5" />
-                </button>
-                <a href="#courses" style={{ ['--lip' as string]: '#e6dccd' }}
-                  className="btn-press rounded-2xl bg-white px-7 py-4 text-lg font-bold text-[var(--ink)] ring-1 ring-black/5">
-                  {t.hero.ctaAlt}
-                </a>
+          <div className={`relative mx-auto grid items-center px-5 ${promo ? 'max-w-7xl gap-8 pb-12 pt-7 md:py-16 lg:grid-cols-[.94fr_1.06fr] lg:gap-12' : 'max-w-6xl gap-12 pb-20 pt-10 md:pt-16 lg:grid-cols-[1.15fr_.85fr]'}`}>
+            <motion.div {...rise} className={promo ? "contents lg:block lg:text-start" : "text-center lg:text-start"}>
+              <div className="text-center lg:text-start">
+                <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-[var(--brand)] shadow-sm ring-1 ring-black/5">
+                  <Sparkles className="h-4 w-4 text-[var(--gold-deep)]" /> {t.hero.badge}
+                </span>
+                <h1 className={`font-display mt-6 font-extrabold leading-[1.2] ${rtl ? 'text-[2.5rem] sm:text-5xl xl:text-[3.6rem]' : 'text-[2.2rem] sm:text-[2.6rem] xl:text-[3.1rem]'}`}>
+                  <span className="block">{t.hero.title1}</span>
+                  <span className="mt-1 block text-[var(--brand)]">{t.hero.title2}</span>
+                </h1>
+                <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-[var(--ink-soft)] lg:mx-0">{t.hero.sub}</p>
               </div>
-              <ul className="mt-8 flex flex-wrap items-center justify-center gap-2 lg:justify-start">
-                {t.hero.stats(courses.length, Math.floor(totalLessons(courses) / 50) * 50).map((s, i) => (
-                  <li key={s} className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ${['bg-[var(--brand-soft)] text-[var(--brand)]', 'bg-[var(--gold-soft)] text-[#8a5d0b]', 'bg-[var(--mint-soft)] text-[#1f7a5a]'][i % 3]}`}>
-                    {s}
-                  </li>
-                ))}
-              </ul>
+              <div className={promo ? "order-3 lg:mt-8" : "mt-8"}>
+                <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
+                  <button onClick={() => openQuiz('hero')} className="btn-press inline-flex items-center gap-2 rounded-2xl bg-[var(--gold)] px-7 py-4 text-lg font-bold text-[var(--ink)]">
+                    {t.hero.cta} <Arrow className="h-5 w-5" />
+                  </button>
+                  <a href="#courses" style={{ ['--lip' as string]: '#e6dccd' }}
+                    className="btn-press rounded-2xl bg-white px-7 py-4 text-lg font-bold text-[var(--ink)] ring-1 ring-black/5">
+                    {t.hero.ctaAlt}
+                  </a>
+                </div>
+                <ul className="mt-8 flex flex-wrap items-center justify-center gap-2 lg:justify-start">
+                  {t.hero.stats(courses.length, Math.floor(totalLessons(courses) / 50) * 50).map((s, i) => (
+                    <li key={s} className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ${['bg-[var(--brand-soft)] text-[var(--brand)]', 'bg-[var(--gold-soft)] text-[#8a5d0b]', 'bg-[var(--mint-soft)] text-[#1f7a5a]'][i % 3]}`}>
+                      {s}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </motion.div>
 
             <motion.div {...rise} transition={{ ...rise.transition, delay: .1 }} className="relative flex justify-center">
-              <div className="relative w-full max-w-[410px]">
-                <HeroDemo t={t.demo} initialLang={lang === 'fr' ? 'fr' : 'en'} />
-                <div className="float absolute -end-12 top-44 z-30 hidden items-center gap-2 rounded-2xl bg-white px-3 py-2 text-sm font-semibold shadow-lg ring-1 ring-black/5 sm:flex">
-                  <span className="grid h-7 w-7 place-items-center rounded-full bg-[var(--mint-soft)]"><Check className="h-4 w-4 text-[var(--mint)]" /></span>
-                  {t.badge}
-                </div>
-              </div>
+              {promo ? <Showcase promo={promo} signedIn={signedIn} lang={lang} open={watching} setOpen={setWatching} /> : demo}
             </motion.div>
           </div>
         </section>
@@ -157,18 +170,21 @@ export default function Landing() {
         <section className="bg-white py-20">
           <div className="mx-auto max-w-6xl px-5">
             <motion.h2 {...rise} className="font-display text-center text-3xl font-extrabold sm:text-4xl">{t.how.title}</motion.h2>
-            <div className="mt-12 grid gap-5 md:grid-cols-3">
-              {t.how.steps.map((step, i) => (
-                <motion.article key={step.title} {...rise} transition={{ ...rise.transition, delay: i * .08 }}
-                  className={`relative overflow-hidden rounded-[28px] p-6 transition-transform duration-300 hover:-translate-y-1 ${['bg-[var(--brand-soft)]', 'bg-[var(--gold-soft)]', 'bg-[var(--mint-soft)]'][i]}`}>
-                  <div className="mb-6 h-40 rounded-2xl bg-white/70 p-4 ring-1 ring-black/5">{VISUALS[i]}</div>
-                  <div className="flex items-center gap-3">
-                    <span className="font-display grid h-9 w-9 place-items-center rounded-full bg-white text-lg font-extrabold shadow-sm">{i + 1}</span>
-                    <h3 className="font-display text-2xl font-extrabold">{step.title}</h3>
-                  </div>
-                  <p className="mt-2 text-[15px] leading-relaxed text-[var(--ink-soft)]">{step.text}</p>
-                </motion.article>
-              ))}
+            <div className={promo ? 'mt-12 grid items-center gap-12 lg:grid-cols-2' : 'mt-12'}>
+              {promo && demo}
+              <div className={promo ? "grid gap-5" : "grid gap-5 md:grid-cols-3"}>
+                {t.how.steps.map((step, i) => (
+                  <motion.article key={step.title} {...rise} transition={{ ...rise.transition, delay: i * .08 }}
+                    className={`relative overflow-hidden rounded-[28px] p-6 transition-transform duration-300 hover:-translate-y-1 ${['bg-[var(--brand-soft)]', 'bg-[var(--gold-soft)]', 'bg-[var(--mint-soft)]'][i]}`}>
+                    {!promo && <div className="mb-6 h-40 rounded-2xl bg-white/70 p-4 ring-1 ring-black/5">{VISUALS[i]}</div>}
+                    <div className="flex items-center gap-3">
+                      <span className="font-display grid h-9 w-9 place-items-center rounded-full bg-white text-lg font-extrabold shadow-sm">{i + 1}</span>
+                      <h3 className="font-display text-2xl font-extrabold">{step.title}</h3>
+                    </div>
+                    <p className="mt-2 text-[15px] leading-relaxed text-[var(--ink-soft)]">{step.text}</p>
+                  </motion.article>
+                ))}
+              </div>
             </div>
           </div>
         </section>
@@ -183,7 +199,7 @@ export default function Landing() {
 
       {/* Mobile: one thumb-reachable action once the hero buttons have scrolled away. */}
       <AnimatePresence>
-        {pastHero && !quizOpen && (
+        {pastHero && !quizOpen && !watching && (
           <motion.div initial={{ y: 90 }} animate={{ y: 0 }} exit={{ y: 90 }} transition={{ type: 'spring', damping: 24, stiffness: 260 }}
             className="fixed inset-x-0 bottom-0 z-40 border-t border-black/5 bg-[var(--cream)]/90 p-3 backdrop-blur-md sm:hidden">
             <button onClick={() => openQuiz('sticky')} className="btn-press w-full rounded-2xl bg-[var(--gold)] py-3.5 text-[17px] font-bold text-[var(--ink)]">{t.hero.cta}</button>

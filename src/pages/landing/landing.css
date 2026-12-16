@@ -44,3 +44,13 @@
   .landing .float, .landing .float-late, .landing .wave-bar, .landing .caret { animation: none; }
   .landing .btn-press { transition: none; }
 }
+
+/* Leave space for two-line captions and native controls below the picture on a phone. */
+@media (max-width: 640px) and (orientation: portrait) {
+  .landing .showcase-player:not(:fullscreen) {
+    aspect-ratio: 5 / 4;
+    object-position: center top;
+    background: #102338;
+  }
+  .landing .showcase-player:not(:fullscreen)::cue { font-size: 14px; }
+}

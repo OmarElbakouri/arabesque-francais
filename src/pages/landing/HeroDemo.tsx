@@ -62,7 +62,7 @@ type Msg = { id: string; from: 'tutor' | 'you'; body: ReactNode; fix?: boolean }
  * A scripted 20-second mini-lesson played by the real avatar engine: pre-rendered voice lines (muted until the visitor
  * asks for sound) drive the gestures and lip sync, and the chat below follows the script. Runs only while in view.
  */
-export function HeroDemo({ t, initialLang }: { t: Copy['demo']; initialLang: DemoLang }) {
+export function HeroDemo({ t, initialLang, suspended = false }: { t: Copy['demo']; initialLang: DemoLang; suspended?: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const audios = useRef<Partial<Record<Line, HTMLAudioElement>>>({});
   const soundRef = useRef(false);
@@ -99,7 +99,7 @@ export function HeroDemo({ t, initialLang }: { t: Copy['demo']; initialLang: Dem
   }, [visible, engine]);
 
   useEffect(() => {
-    if (!visible || !engine) return;
+    if (!visible || !engine || suspended) return;
     const script = SCRIPTS[lang];
     let cancelled = false;
     let playing: HTMLAudioElement | null = null;
@@ -157,7 +157,7 @@ export function HeroDemo({ t, initialLang }: { t: Copy['demo']; initialLang: Dem
       playing?.pause();
       setSpeech(null);
     };
-  }, [visible, engine, run, lang]);
+  }, [visible, engine, run, lang, suspended]);
 
   const toggleSound = () => {
     const next = !sound;
