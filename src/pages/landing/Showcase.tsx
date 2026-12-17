@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import * as Dialog from '@radix-ui/react-dialog';
-import { AudioLines, Play, X } from 'lucide-react';
+import { Play, X } from 'lucide-react';
 import type { Lang } from './copy';
 import { track } from './track';
 
 const labels = {
-  ar: { play: 'شاهد الجولة', start: 'اختر مجالك وابدأ اختبار تحديد المستوى', close: 'إغلاق', info: 'شرح بالفرنسية بصوت مولّد بالذكاء الاصطناعي', error: 'تعذّر تشغيل الفيديو.' },
-  fr: { play: 'Voir la visite', start: 'Commencer le test de niveau', close: 'Fermer', info: 'Narration en français avec une voix de synthèse', error: 'Vidéo indisponible.' },
-  en: { play: 'Take a tour', start: 'Start the placement test', close: 'Close', info: 'French narration with an AI-generated voice', error: 'Video unavailable.' },
+  ar: { play: 'شاهد الجولة', start: 'اختر مجالك وابدأ اختبار تحديد المستوى', close: 'إغلاق', error: 'تعذّر تشغيل الفيديو.' },
+  fr: { play: 'Voir la visite', start: 'Commencer le test de niveau', close: 'Fermer', error: 'Vidéo indisponible.' },
+  en: { play: 'Take a tour', start: 'Start the placement test', close: 'Close', error: 'Video unavailable.' },
 };
 const tracks = { ar: 'العربية', fr: 'Français', en: 'English' };
 
@@ -37,13 +37,10 @@ export function Showcase({ promo, lang, open, setOpen, signedIn }: {
           </span>
           <span dir="ltr" className="absolute bottom-[5%] right-[3%] rounded-lg bg-black/65 px-2 py-0.5 text-xs font-bold text-white sm:text-sm">2:20</span>
         </Dialog.Trigger>
-        <p className="mt-5 flex items-center justify-center gap-2 text-center text-xs font-medium text-[var(--ink-soft)] sm:text-sm">
-          <AudioLines className="h-4 w-4 shrink-0" aria-hidden />{t.info}
-        </p>
       </div>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm" />
-        <Dialog.Content lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'}
+        <Dialog.Content aria-describedby={undefined} lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'}
           className="landing fixed left-1/2 top-1/2 z-50 max-h-[96dvh] w-[96vw] max-w-[min(1060px,calc((100dvh-130px)*16/9))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl shadow-2xl max-sm:max-w-none">
           <div className="flex items-center justify-between gap-3 px-4 py-2">
             <Dialog.Title className="font-bold">BCLT Academy · <bdi dir="ltr">2:20</bdi></Dialog.Title>
@@ -58,8 +55,7 @@ export function Showcase({ promo, lang, open, setOpen, signedIn }: {
               ))}
             </video>
           )}
-          <div className="flex flex-wrap items-center justify-between gap-2 p-3 max-sm:justify-center">
-            <Dialog.Description className="text-center text-xs text-[var(--ink-soft)] sm:text-sm">{t.info}</Dialog.Description>
+          <div className="flex justify-center p-3">
             <Link className="rounded-xl bg-[var(--gold)] px-5 py-2 text-center font-bold" to={signedIn ? '/orientation-test' : '/register'}
               onClick={() => track('showcase_start', { lang, signedIn })}>{t.start}</Link>
           </div>
