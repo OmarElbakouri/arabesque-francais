@@ -20,7 +20,7 @@ const cover = (key: string) => `/course-covers/${key}.jpg`;
 const KNOWN: LandingCourse[] = [
   { key: 'english-daily-communication', id: 18, taught: 'en', cover: cover('english-daily-communication'), chapters: 40, levels: 'A1 → B1',
     name: { ar: 'التواصل اليومي بالإنجليزية', fr: 'Anglais du quotidien', en: 'English Daily Communication' } },
-  { key: 'english-grammar', id: 20, taught: 'en', cover: cover('english-grammar'), chapters: 21, levels: 'A1 → A2',
+  { key: 'english-grammar', id: 20, taught: 'en', cover: cover('english-grammar'), chapters: 55, levels: 'A1 → B1',
     name: { ar: 'قواعد الإنجليزية للمبتدئين', fr: 'Grammaire anglaise pour débutants', en: 'English Grammar for Beginners' } },
   { key: 'english-professional-communication', id: 17, taught: 'en', cover: cover('english-professional-communication'), chapters: 20,
     name: { ar: 'التواصل المهني بالإنجليزية', fr: 'Anglais professionnel', en: 'English Professional Communication' } },
