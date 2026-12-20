@@ -1,5 +1,5 @@
 import { clearPendingAi } from '@/lib/aiRequest';
-import { dirOf, explanationDir, MixedText } from '@/lib/textDirection';
+import { dirOf, explanationDir, MixedText, taughtLanguage } from '@/lib/textDirection';
 import { AllowanceStatus } from '@/components/AllowanceStatus';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
@@ -72,7 +72,7 @@ const VoiceOrb = ({ mode }: { mode: 'speaking' | 'listening' | 'processing' | 'i
     <div className="relative flex items-center justify-center w-64 h-64">
       {/* Core Orb */}
       <motion.div
-        className={`w-32 h-32 rounded-full bg-gradient-to-br from-primary to-purple-600 shadow-lg z-10 flex items-center justify-center`}
+        className={`w-32 h-32 rounded-full bg-gradient-to-br from-[var(--brand)] to-[var(--ink)] shadow-lg z-10 flex items-center justify-center`}
         animate={
           mode === 'speaking' ? { scale: [1, 1.1, 1] } :
             mode === 'processing' ? { rotate: 360 } :
@@ -145,7 +145,7 @@ export default function VoiceQuiz({ chapterId, chapterTitle, thematicGroup: prop
   // Data
   const [session, setSession] = useState<VoiceQuizSessionResponse | null>(null);
   // Captions follow the course language; the English course mixes English with Arabic explanations.
-  const spokenLang = (session?.language ?? language) === 'en' ? 'en' : 'fr';
+  const spokenLang = taughtLanguage(session?.language ?? language);
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
   const [recoverable, setRecoverable] = useState<VoiceQuizSessionResponse | null>(null);
   const [currentQuestion, setCurrentQuestion] = useState<VoiceQuizQuestion | null>(null);
@@ -527,7 +527,7 @@ export default function VoiceQuiz({ chapterId, chapterTitle, thematicGroup: prop
           <Button
             onClick={handleStart}
             size="lg"
-            className="w-full h-14 text-lg rounded-full"
+            className="w-full h-14 text-lg btn-press rounded-2xl font-bold bg-[var(--gold)] text-[var(--ink)] [--lip:var(--gold-deep)] hover:bg-[var(--gold)] hover:brightness-105"
             disabled={isLoading || !isSupported || (!propThematicGroup && !selectedThematicGroup) || loadingAccess || (accessInfo && !accessInfo.canUse && !resumable)}
           >
             {loadingAccess ? (

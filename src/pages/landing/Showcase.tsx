@@ -16,6 +16,9 @@ export function Showcase({ promo, lang, open, setOpen, signedIn }: {
   promo: string; signedIn: boolean; lang: Lang; open: boolean; setOpen: (value: boolean) => void;
 }) {
   const t = labels[lang];
+  const preview = import.meta.env.DEV && import.meta.env.VITE_LANDING_PROMO;
+  const arabic = preview && new URLSearchParams(window.location.search).get('voice') !== 'fr';
+  const folder = arabic ? `${preview}/ar` : promo;
   const [error, setError] = useState(false);
   const handleOpenChange = (value: boolean) => {
     if (value) {
@@ -48,10 +51,10 @@ export function Showcase({ promo, lang, open, setOpen, signedIn }: {
           </div>
           {error ? <p role="alert" className="p-10 text-center">{t.error}</p> : (
             <video className="showcase-player block aspect-video w-full bg-black" controls playsInline autoPlay dir="ltr"
-              src={`${promo}/tour-fr.mp4`} onError={() => setError(true)}
+              src={`${folder}/tour-${arabic ? 'ar' : 'fr'}.mp4`} onError={() => setError(true)}
               onEnded={() => track('showcase_complete', { lang, edition: 'tour' })}>
               {Object.entries(tracks).map(([id, label]) => (
-                <track key={id} default={lang === id} src={`${promo}/tour-${id}.vtt`} srcLang={id} kind="subtitles" label={label} />
+                <track key={id} default={lang === id} src={`${folder}/tour-${id}.vtt`} srcLang={id} kind="subtitles" label={label} />
               ))}
             </video>
           )}

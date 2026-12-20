@@ -13,9 +13,18 @@ import { Fragment, type ReactNode } from 'react';
 
 export type Dir = 'rtl' | 'ltr';
 
+/**
+ * Course language values sent by the server, for this student: "fr" (French explained in French), "fr-ar" (French
+ * explained in Arabic), "en" (English explained in Arabic), "en-fr" (English explained in French).
+ */
 /** Courses whose explanations are written in Arabic. */
 export function explainsInArabic(language?: string | null): boolean {
   return language === 'en' || language === 'fr-ar';
+}
+
+/** Language the course teaches: "en" for "en" and "en-fr", French otherwise. */
+export function taughtLanguage(language?: string | null): 'en' | 'fr' {
+  return language?.startsWith('en') ? 'en' : 'fr';
 }
 
 /** Direction of explanation text (tutor lines, hints, tips, descriptions) in this course. */
@@ -77,12 +86,17 @@ export function MixedText({ text, dir, className, as: Tag = 'span' }: {
 
 /**
  * Chapter titles of the daily courses read "<Arabic title> — <English or French title>": shown as the Arabic title
- * (right-to-left) with the original title under it (left-to-right). Other titles are shown as they are.
+ * (right-to-left) with the original title under it (left-to-right). Titles translated to French read
+ * "<French title> — <English title>" and are shown the same way, left-to-right. Other titles are shown as they are.
  */
 export function splitChapterTitle(title: string): { main: string; sub: string | null; mainDir: Dir } {
-  const at = title.lastIndexOf(' — ');
-  if (at > 0 && HAS_ARABIC.test(title.slice(0, at)) && !HAS_ARABIC.test(title.slice(at + 3))) {
-    return { main: title.slice(0, at), sub: title.slice(at + 3), mainDir: 'rtl' };
+  // First " — " after which there is no Arabic: "<Arabic> — <French or English>" (an original title may itself
+  // contain " — "), or "<French> — <English>" for titles translated to French.
+  for (let at = title.indexOf(' — '); at > 0; at = title.indexOf(' — ', at + 3)) {
+    const main = title.slice(0, at), sub = title.slice(at + 3);
+    if (!HAS_ARABIC.test(sub) && sub.trim()) {
+      return { main, sub, mainDir: HAS_ARABIC.test(main) ? 'rtl' : 'ltr' };
+    }
   }
   return { main: title, sub: null, mainDir: HAS_ARABIC.test(title) ? 'rtl' : 'ltr' };
 }
@@ -103,7 +117,7 @@ export function ChapterTitle({ title, className, subClassName, truncate = false 
       </span>
       {sub && (
         <span dir="ltr" className={`block${clip} ${subClassName ?? 'text-xs opacity-70 font-normal'}`}
-          style={{ textAlign: 'right' }}>
+          style={{ textAlign: mainDir === 'rtl' ? 'right' : 'left' }}>
           {sub}
         </span>
       )}

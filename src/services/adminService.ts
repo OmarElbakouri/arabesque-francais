@@ -163,6 +163,12 @@ export const adminService = {
     return response.data.data;
   },
 
+  // Parcours de l'étudiant : ALL = tous les cours, EN = cours d'anglais uniquement (inscrit depuis /english)
+  updateUserTrack: async (userId: number | string, track: 'ALL' | 'EN') => {
+    const response = await api.put(`/admin/users/${userId}/track`, null, { params: { track } });
+    return response.data.data;
+  },
+
   // Réinitialiser le mot de passe d'un utilisateur (admin peut réinitialiser sans connaître l'ancien)
   resetUserPassword: async (userId: number | string, newPassword: string) => {
     const response = await api.put(`/admin/users/${userId}/reset-password`, { newPassword });

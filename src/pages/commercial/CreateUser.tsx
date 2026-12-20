@@ -54,7 +54,7 @@ const CreateUser = () => {
       
       toast({
         title: 'Succès',
-        description: `Utilisateur créé avec succès ! ID: ${response.data?.created_by_commercial_id || 'créé'}`
+        description: `Le compte de ${userData.firstName} ${userData.lastName} a été créé.`
       });
       
       // Réinitialiser le formulaire
@@ -105,7 +105,7 @@ const CreateUser = () => {
             Créer un Nouveau Compte Utilisateur
           </CardTitle>
           <CardDescription>
-            Utilise le token JWT automatiquement (pas besoin de passer l'ID commercial). Le code promo du commercial sera appliqué automatiquement. Statut: 🟡 EN_ATTENTE. Audit log automatique.
+            Votre code promo est appliqué automatiquement. Le compte est créé avec le statut « En attente ».
           </CardDescription>
         </CardHeader>
         <CardContent>

@@ -7,6 +7,7 @@ export interface RegisterRequest {
   lastName: string;
   phoneNumber: string;
   promoCode?: string; // Optional - codes actifs: OMAR2025, SALES2025
+  courseTrack?: "EN"; // Signed up from the English landing
 }
 
 export interface LoginRequest {

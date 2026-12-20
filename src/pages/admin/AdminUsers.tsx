@@ -31,6 +31,7 @@ interface User {
   plan?: string;
   phone?: string;
   usedPromoCode?: string;
+  courseTrack?: 'ALL' | 'EN';
 }
 
 interface CourseProgressInfo {
@@ -162,6 +163,17 @@ export default function AdminUsers() {
     if (progression) {
       setSelectedProgressionUser(progression);
       setProgressionModalOpen(true);
+    }
+  };
+
+  // Parcours: which courses the student sees in their lists (EN = English courses only)
+  const changeTrack = async (user: User, track: 'ALL' | 'EN') => {
+    try {
+      await adminService.updateUserTrack(user.id, track);
+      setUsers(prev => prev.map(u => u.id === user.id ? { ...u, courseTrack: track } : u));
+      toast({ title: 'Parcours mis à jour', description: `${user.fullName || user.email} : ${track === 'EN' ? 'anglais seul' : 'tous les cours'}` });
+    } catch {
+      toast({ title: 'Erreur', description: 'Impossible de changer le parcours', variant: 'destructive' });
     }
   };
 
@@ -357,6 +369,7 @@ export default function AdminUsers() {
                     <TableHead>Type</TableHead>
                     <TableHead>Statut</TableHead>
                     <TableHead>Plan</TableHead>
+                    <TableHead>Parcours</TableHead>
                     <TableHead>Progression</TableHead>
                     <TableHead>Actif</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
@@ -365,13 +378,13 @@ export default function AdminUsers() {
                 <TableBody>
                   {loading ? (
                     <TableRow>
-                      <TableCell colSpan={9} className="text-center py-8 text-muted-foreground">
+                      <TableCell colSpan={10} className="text-center py-8 text-muted-foreground">
                         Chargement...
                       </TableCell>
                     </TableRow>
                   ) : users.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={9} className="text-center py-8 text-muted-foreground">
+                      <TableCell colSpan={10} className="text-center py-8 text-muted-foreground">
                         Aucun utilisateur trouvé
                       </TableCell>
                     </TableRow>
@@ -408,6 +421,17 @@ export default function AdminUsers() {
                             }>
                               {user.currentPlan || user.plan || 'FREE'}
                             </Badge>
+                          ) : <span className="text-muted-foreground text-sm">-</span>}
+                        </TableCell>
+                        <TableCell>
+                          {user.role === 'USER' ? (
+                            <Select value={user.courseTrack ?? 'ALL'} onValueChange={(v) => changeTrack(user, v as 'ALL' | 'EN')}>
+                              <SelectTrigger className="h-8 w-[130px] text-xs" title="Cours visibles par l'étudiant"><SelectValue /></SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="ALL">Tous les cours</SelectItem>
+                                <SelectItem value="EN">Anglais seul</SelectItem>
+                              </SelectContent>
+                            </Select>
                           ) : <span className="text-muted-foreground text-sm">-</span>}
                         </TableCell>
                         <TableCell>

@@ -11,59 +11,56 @@ import { AccountMenu } from './AccountMenu';
 import { hasLiveSession } from './session';
 import { CoursesSection, FaqSection, FinalCta, LandingFooter, PricingSection } from './Sections';
 import { rise } from './motion';
-import { COPY, LANGS, type Lang } from './copy';
+import { LANGS, copyFor, type Lang, type Track } from './copy';
 import { totalLessons, useCatalog } from './data';
 import { track } from './track';
+import { rememberTrack, saveLang, savedLang } from './prefs';
 import './landing.css';
 
-// Folder of the platform tour (public/landing). Set it to undefined to show the Anas demo in the hero instead.
-const promo: string | undefined = '/landing';
+// Folder of the platform tour (public/landing), shown in the /french hero. Set it to undefined to show the Anas demo
+// there instead. /english always shows the Anas demo in English (the tour is narrated in French).
+const PROMO: string | undefined = '/landing';
 
-const LANG_KEY = 'bclt_landing_lang';
-const TITLES: Record<Lang, string> = {
-  ar: 'BCLT Academy · تكلّم الإنجليزية والفرنسية بثقة',
-  fr: 'BCLT Academy · Parlez anglais et français avec confiance',
-  en: 'BCLT Academy · Speak English and French with confidence',
-};
+const PATHS: Record<Track, string> = { en: '/english', fr: '/french' };
 
-function savedLang(): Lang {
-  try {
-    const value = localStorage.getItem(LANG_KEY);
-    if (value === 'fr' || value === 'en') return value;
-  } catch { /* private mode */ }
-  return 'ar';
-}
-
-/** The public landing page: Arabic first, with French and English. */
-export default function Landing() {
+/**
+ * A public landing page for one language, Arabic first, with French and English interfaces:
+ * /english shows only the English courses (Anas demo in English as the hero); /french only the French courses (the
+ * platform tour in the hero, the Anas demo in French below).
+ */
+export default function Landing({ track: landing }: { track: Track }) {
   const [lang, setLangState] = useState<Lang>(savedLang);
   const [watching, setWatching] = useState(false);
   const [quizOpen, setQuizOpen] = useState(false);
   const [pastHero, setPastHero] = useState(false);
   const signedIn = hasLiveSession(useAuthStore(s => s.isAuthenticated));
-  const courses = useCatalog();
-  const t = COPY[lang];
+  const catalog = useCatalog();
+  const courses = catalog.filter(c => c.taught === landing);
+  const { t, title } = copyFor(lang, landing);
+  const promo = landing === 'fr' ? PROMO : undefined;
   const rtl = lang === 'ar';
   const Arrow = rtl ? ArrowLeft : ArrowRight;
 
   const setLang = (next: Lang) => {
     setLangState(next);
     track('language_switch', { lang: next });
-    try { localStorage.setItem(LANG_KEY, next); } catch { /* private mode */ }
+    saveLang(next);
   };
 
-  // Only the landing page is canonical "/" (the tag would be wrong on the app's other routes).
+  // Each landing is its own canonical page (the tag would be wrong on the app's other routes).
   useEffect(() => {
-    const link = Object.assign(document.createElement('link'), { rel: 'canonical', href: 'https://www.bcltacademy.com/' });
+    const link = Object.assign(document.createElement('link'), { rel: 'canonical', href: `https://www.bcltacademy.com${PATHS[landing]}` });
     document.head.appendChild(link);
+    rememberTrack(landing);
+    track('landing_view', { track: landing });
     return () => link.remove();
-  }, []);
+  }, [landing]);
 
   useEffect(() => {
     const previous = document.title;
-    document.title = TITLES[lang];
+    document.title = title;
     return () => { document.title = previous; };
-  }, [lang]);
+  }, [title]);
 
   // The mobile sticky button appears once the hero's own buttons are out of view.
   useEffect(() => {
@@ -77,7 +74,7 @@ export default function Landing() {
 
   const demo = (
     <div className="relative mx-auto w-full max-w-[410px]">
-      <HeroDemo t={t.demo} initialLang={lang === 'fr' ? 'fr' : 'en'} suspended={watching} />
+      <HeroDemo t={t.demo} initialLang={landing} locked suspended={watching} />
       {!promo && <div className="float absolute -end-12 top-44 z-30 hidden items-center gap-2 rounded-2xl bg-white px-3 py-2 text-sm font-semibold shadow-lg ring-1 ring-black/5 sm:flex">
         <span className="grid h-7 w-7 place-items-center rounded-full bg-[var(--mint-soft)]"><Check className="h-4 w-4 text-[var(--mint)]" /></span>
         {t.badge}
@@ -207,7 +204,7 @@ export default function Landing() {
         )}
       </AnimatePresence>
 
-      <PlacementQuiz open={quizOpen} onOpenChange={setQuizOpen} t={t.quiz} lang={lang} courses={courses} />
+      <PlacementQuiz open={quizOpen} onOpenChange={setQuizOpen} t={t.quiz} lang={lang} courses={courses} only={landing} />
     </div>
     </MotionConfig>
   );

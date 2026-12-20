@@ -10,19 +10,23 @@ import { track } from './track';
 type Answers = { taught?: Taught; goal?: Goal; level?: 0 | 1 | 2 };
 
 /** Three taps → a recommended course → sign-up. Pure front end: answers stay in the browser. */
-export function PlacementQuiz({ open, onOpenChange, t, lang, courses }: {
+export function PlacementQuiz({ open, onOpenChange, t, lang, courses, only }: {
   open: boolean; onOpenChange: (open: boolean) => void; t: Copy['quiz']; lang: Lang; courses: LandingCourse[];
+  /** One-language landing: the language question is skipped. */
+  only?: Taught;
 }) {
   const navigate = useNavigate();
-  const [answers, setAnswers] = useState<Answers>({});
+  const start: Answers = only ? { taught: only } : {};
+  const [answers, setAnswers] = useState<Answers>(start);
   const rtl = lang === 'ar';
   const Back = rtl ? ArrowRight : ArrowLeft;
 
   const step = !answers.taught ? 0 : !answers.goal ? 1 : answers.level === undefined ? 2 : 3;
+  const first = only ? 1 : 0;   // the first step this landing asks
   const course = answers.taught && answers.goal ? courses.find(c => c.key === RECOMMEND[answers.taught!][answers.goal!]) : undefined;
 
-  const back = () => setAnswers(a => step === 3 ? { ...a, level: undefined } : step === 2 ? { ...a, goal: undefined } : {});
-  const reset = (next: boolean) => { onOpenChange(next); if (!next) window.setTimeout(() => setAnswers({}), 250); };
+  const back = () => setAnswers(a => step === 3 ? { ...a, level: undefined } : step === 2 ? { ...a, goal: undefined } : start);
+  const reset = (next: boolean) => { onOpenChange(next); if (!next) window.setTimeout(() => setAnswers(start), 250); };
   const signUp = () => {
     if (course) rememberCourse(course);
     track('quiz_signup_click', { course: course?.key ?? 'none' });
@@ -53,13 +57,13 @@ export function PlacementQuiz({ open, onOpenChange, t, lang, courses }: {
         <Dialog.Content dir={rtl ? 'rtl' : 'ltr'} lang={lang}
           className="landing fixed inset-x-0 bottom-0 z-50 mx-auto w-full max-w-md rounded-t-[28px] p-6 pb-8 shadow-2xl outline-none sm:bottom-auto sm:top-[12vh] sm:rounded-[28px] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-8">
           <div className="mb-5 flex items-center gap-3">
-            {step > 0 ? (
+            {step > first ? (
               <button onClick={back} aria-label={t.back} className="grid h-9 w-9 place-items-center rounded-full bg-white ring-1 ring-black/5 hover:bg-[var(--cream-deep)]">
                 <Back className="h-4 w-4" />
               </button>
             ) : <span className="h-9 w-9" />}
             <div className="flex flex-1 gap-1.5" aria-hidden>
-              {[0, 1, 2, 3].map(i => (
+              {[0, 1, 2, 3].slice(first).map(i => (
                 <span key={i} className={`h-1.5 flex-1 rounded-full transition-colors ${i <= step ? 'bg-[var(--gold)]' : 'bg-black/10'}`} />
               ))}
             </div>
@@ -74,7 +78,7 @@ export function PlacementQuiz({ open, onOpenChange, t, lang, courses }: {
               {step < 3 ? (
                 <>
                   <Dialog.Title className="font-display text-2xl font-extrabold">{questions[step].title}</Dialog.Title>
-                  <Dialog.Description className="sr-only">{t.step(step + 1, 3)}</Dialog.Description>
+                  <Dialog.Description className="sr-only">{t.step(step + 1 - first, 3 - first)}</Dialog.Description>
                   <div className="mt-5 grid gap-3">
                     {questions[step].options.map(o => (
                       <button key={o.label} onClick={o.pick}
@@ -98,7 +102,7 @@ export function PlacementQuiz({ open, onOpenChange, t, lang, courses }: {
                   <button onClick={signUp} className="btn-press mt-5 w-full rounded-2xl bg-[var(--gold)] py-4 text-lg font-bold text-[var(--ink)]">
                     {t.signup}
                   </button>
-                  <button onClick={() => setAnswers({})} className="mt-3 w-full py-2 text-sm font-semibold text-[var(--ink-soft)] hover:text-[var(--ink)]">
+                  <button onClick={() => setAnswers(start)} className="mt-3 w-full py-2 text-sm font-semibold text-[var(--ink-soft)] hover:text-[var(--ink)]">
                     {t.redo}
                   </button>
                 </>

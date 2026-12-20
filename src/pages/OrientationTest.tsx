@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import api from "@/lib/api";
+import { useBrandBody } from "@/components/brand/brand";
 import {
   GraduationCap, Briefcase, BookOpen, Building, Stethoscope, Scale,
   Check, ArrowRight, ArrowLeft, BookOpenCheck, Users, Globe, Baby,
@@ -863,53 +864,53 @@ const OrientationTestScreens = () => {
   // Final result screen
   if (result) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center p-4">
-        <Card className="w-full max-w-2xl">
+      <div className="min-h-screen bg-[var(--cream)] text-[var(--ink)] flex items-center justify-center p-4">
+        <Card className="w-full max-w-2xl rounded-[32px] border-0 bg-white shadow-[0_24px_60px_-32px_rgba(29,42,58,.35)] ring-1 ring-black/5">
           <CardHeader className="text-center">
-            <div className="mx-auto w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mb-4">
-              <Check className="w-10 h-10 text-green-600" />
+            <div className="mx-auto w-20 h-20 bg-[var(--mint-soft)] rounded-full flex items-center justify-center mb-4">
+              <Check className="w-10 h-10 text-[var(--mint-ink)]" />
             </div>
             <CardTitle className="text-2xl">Félicitations !</CardTitle>
             <CardDescription>Votre profil d'apprentissage a été déterminé</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
-            <div className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg p-6 text-white text-center">
+            <div className="bg-[var(--ink)] rounded-2xl p-6 text-white text-center">
               <p className="text-sm opacity-90 mb-2">Votre profil</p>
               <h2 className="text-3xl font-bold mb-2">{result.learnerTypeLabel}</h2>
               <p className="text-sm opacity-90">{result.profileTypeLabel || result.learnerType}</p>
             </div>
 
-            <p className="text-gray-600 text-center">
+            <p className="text-[var(--ink-soft)] text-center">
               {result.learnerTypeDescription}
             </p>
 
-            <div className="bg-gray-50 rounded-lg p-4 space-y-3">
-              <h4 className="font-semibold text-gray-800 mb-3 flex items-center gap-2">
-                <BookOpen className="w-5 h-5 text-blue-600" />
+            <div className="bg-[var(--cream)] rounded-2xl p-4 space-y-3">
+              <h4 className="font-semibold text-[var(--ink)] mb-3 flex items-center gap-2">
+                <BookOpen className="w-5 h-5 text-[var(--brand)]" />
                 Récapitulatif de vos choix
               </h4>
               <div className="grid gap-3">
-                <div className="flex items-center justify-between py-2 border-b border-gray-200">
-                  <span className="text-gray-500 text-sm">Profil</span>
-                  <span className="font-medium text-gray-800">{result.profileTypeLabel || answers.profileType}</span>
+                <div className="flex items-center justify-between py-2 border-b border-[var(--line)]">
+                  <span className="text-[var(--ink-soft)] text-sm">Profil</span>
+                  <span className="font-medium text-[var(--ink)]">{result.profileTypeLabel || answers.profileType}</span>
                 </div>
 
                 <div className="flex items-center justify-between py-2">
-                  <span className="text-gray-500 text-sm">Niveau évalué</span>
-                  <span className="font-medium text-gray-800 flex items-center gap-2">
-                    <Brain className="w-4 h-4 text-purple-600" />
+                  <span className="text-[var(--ink-soft)] text-sm">Niveau évalué</span>
+                  <span className="font-medium text-[var(--ink)] flex items-center gap-2">
+                    <Brain className="w-4 h-4 text-[var(--brand)]" />
                     {result.currentLevelLabel || answers.currentLevel}
                   </span>
                 </div>
               </div>
             </div>
 
-            <div className="bg-blue-50 rounded-lg p-4">
+            <div className="bg-[var(--brand-soft)] rounded-2xl p-4">
               <h4 className="font-medium mb-2 flex items-center gap-2">
-                <Target className="w-5 h-5 text-blue-600" />
+                <Target className="w-5 h-5 text-[var(--brand)]" />
                 Ce que cela signifie :
               </h4>
-              <ul className="text-sm text-gray-600 space-y-1">
+              <ul className="text-sm text-[var(--ink-soft)] space-y-1">
                 <li>• Exercices adaptés à votre niveau réel</li>
                 <li>• Quiz IA personnalisés selon votre profil</li>
                 <li>• Progression optimisée pour vos besoins</li>
@@ -918,7 +919,7 @@ const OrientationTestScreens = () => {
 
             <Button
               onClick={handleContinue}
-              className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700"
+              className="w-full btn-press rounded-2xl bg-[var(--gold)] font-bold text-[var(--ink)] [--lip:var(--gold-deep)] hover:bg-[var(--gold)]"
             >
               Continuer vers le tableau de bord
               <ArrowRight className="ml-2 w-4 h-4" />
@@ -932,75 +933,75 @@ const OrientationTestScreens = () => {
   // Level Test Result Screen (before submitting orientation)
   if (levelTestResult && !result) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center p-4">
-        <Card className="w-full max-w-2xl">
+      <div className="min-h-screen bg-[var(--cream)] text-[var(--ink)] flex items-center justify-center p-4">
+        <Card className="w-full max-w-2xl rounded-[32px] border-0 bg-white shadow-[0_24px_60px_-32px_rgba(29,42,58,.35)] ring-1 ring-black/5">
           <CardHeader className="text-center">
-            <div className="mx-auto w-20 h-20 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center mb-4">
+            <div className="mx-auto w-20 h-20 bg-[var(--ink)] rounded-full flex items-center justify-center mb-4">
               <Brain className="w-10 h-10 text-white" />
             </div>
             <CardTitle className="text-2xl">Test de niveau terminé !</CardTitle>
             <CardDescription>Voici les résultats de votre évaluation</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
-            <div className="bg-gradient-to-r from-green-500 to-emerald-600 rounded-lg p-6 text-white text-center">
+            <div className="bg-[var(--mint)] rounded-2xl p-6 text-white text-center">
               <p className="text-sm opacity-90 mb-2">Votre niveau estimé (CECR)</p>
               <h2 className="text-4xl font-bold mb-2">{levelTestResult.determinedLevel}</h2>
               <p className="text-lg">{levelTestResult.determinedLevelLabel}</p>
             </div>
 
-            <p className="text-gray-600 text-center">
+            <p className="text-[var(--ink-soft)] text-center">
               {levelTestResult.levelDescription}
             </p>
 
             <div className="grid grid-cols-3 gap-4 text-center">
-              <div className="bg-blue-50 rounded-lg p-4">
-                <p className="text-2xl font-bold text-blue-600">{levelTestResult.correctAnswers}</p>
-                <p className="text-sm text-gray-500">Bonnes réponses</p>
+              <div className="bg-[var(--brand-soft)] rounded-2xl p-4">
+                <p className="text-2xl font-bold text-[var(--brand)]">{levelTestResult.correctAnswers}</p>
+                <p className="text-sm text-[var(--ink-soft)]">Bonnes réponses</p>
               </div>
-              <div className="bg-purple-50 rounded-lg p-4">
-                <p className="text-2xl font-bold text-purple-600">{levelTestResult.totalQuestions}</p>
-                <p className="text-sm text-gray-500">Questions</p>
+              <div className="bg-[var(--brand-soft)] rounded-2xl p-4">
+                <p className="text-2xl font-bold text-[var(--brand)]">{levelTestResult.totalQuestions}</p>
+                <p className="text-sm text-[var(--ink-soft)]">Questions</p>
               </div>
-              <div className="bg-green-50 rounded-lg p-4">
-                <p className="text-2xl font-bold text-green-600">{Math.round(levelTestResult.successPercentage)}%</p>
-                <p className="text-sm text-gray-500">Réussite</p>
+              <div className="bg-[var(--mint-soft)] rounded-2xl p-4">
+                <p className="text-2xl font-bold text-[var(--mint-ink)]">{Math.round(levelTestResult.successPercentage)}%</p>
+                <p className="text-sm text-[var(--ink-soft)]">Réussite</p>
               </div>
             </div>
 
             {levelTestResult.strengths && (
-              <div className="bg-green-50 rounded-lg p-4">
-                <h4 className="font-medium mb-2 text-green-800">✓ Points forts</h4>
-                <p className="text-sm text-green-700">{levelTestResult.strengths}</p>
+              <div className="bg-[var(--mint-soft)] rounded-2xl p-4">
+                <h4 className="font-medium mb-2 text-[var(--mint-ink)]">✓ Points forts</h4>
+                <p className="text-sm text-[var(--mint-ink)]">{levelTestResult.strengths}</p>
               </div>
             )}
 
             {levelTestResult.weaknesses && (
-              <div className="bg-orange-50 rounded-lg p-4">
-                <h4 className="font-medium mb-2 text-orange-800">⚡ À améliorer</h4>
-                <p className="text-sm text-orange-700">{levelTestResult.weaknesses}</p>
+              <div className="bg-[var(--gold-soft)] rounded-2xl p-4">
+                <h4 className="font-medium mb-2 text-[var(--gold-ink)]">⚡ À améliorer</h4>
+                <p className="text-sm text-[var(--gold-ink)]">{levelTestResult.weaknesses}</p>
               </div>
             )}
 
             {levelTestResult.recommendations && (
-              <div className="bg-blue-50 rounded-lg p-4">
-                <h4 className="font-medium mb-2 text-blue-800">💡 Recommandations</h4>
-                <p className="text-sm text-blue-700">{levelTestResult.recommendations}</p>
+              <div className="bg-[var(--brand-soft)] rounded-2xl p-4">
+                <h4 className="font-medium mb-2 text-[var(--brand)]">💡 Recommandations</h4>
+                <p className="text-sm text-[var(--ink)]">{levelTestResult.recommendations}</p>
               </div>
             )}
 
             {levelTestResult.review?.some(item => !item.correct) && (
-              <details className="bg-gray-50 rounded-lg p-4">
-                <summary className="font-medium cursor-pointer text-gray-800">
+              <details className="bg-[var(--cream)] rounded-2xl p-4">
+                <summary className="font-medium cursor-pointer text-[var(--ink)]">
                   Voir la correction ({levelTestResult.review.filter(item => !item.correct).length} erreur(s))
                 </summary>
                 <ul className="mt-3 space-y-3">
                   {levelTestResult.review.filter(item => !item.correct).map((item, idx) => (
-                    <li key={idx} className="text-sm border-b border-gray-200 pb-3 last:border-0">
-                      <p className="text-gray-800">{item.questionText}</p>
-                      <p className="text-red-600 mt-1">
+                    <li key={idx} className="text-sm border-b border-[var(--line)] pb-3 last:border-0">
+                      <p className="text-[var(--ink)]">{item.questionText}</p>
+                      <p className="text-[var(--coral-ink)] mt-1">
                         Votre réponse : {item.userAnswer?.trim() ? item.userAnswer : "Je ne sais pas"}
                       </p>
-                      <p className="text-green-700">Bonne réponse : {item.correctAnswer}</p>
+                      <p className="text-[var(--mint-ink)]">Bonne réponse : {item.correctAnswer}</p>
                     </li>
                   ))}
                 </ul>
@@ -1010,7 +1011,7 @@ const OrientationTestScreens = () => {
             <Button
               onClick={completeOrientationAfterLevelTest}
               disabled={isSubmitting}
-              className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700"
+              className="w-full btn-press rounded-2xl bg-[var(--gold)] font-bold text-[var(--ink)] [--lip:var(--gold-deep)] hover:bg-[var(--gold)]"
             >
               {isSubmitting ? (
                 <>
@@ -1037,17 +1038,17 @@ const OrientationTestScreens = () => {
 
     if (levelSubmitFailed && !isEvaluatingLevel) {
       return (
-        <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center p-4">
-          <Card className="w-full max-w-2xl">
+        <div className="min-h-screen bg-[var(--cream)] text-[var(--ink)] flex items-center justify-center p-4">
+          <Card className="w-full max-w-2xl rounded-[32px] border-0 bg-white shadow-[0_24px_60px_-32px_rgba(29,42,58,.35)] ring-1 ring-black/5">
             <CardContent className="py-16 text-center space-y-6">
               <h2 className="text-2xl font-bold">L'évaluation n'a pas abouti</h2>
-              <p className="text-gray-600">
+              <p className="text-[var(--ink-soft)]">
                 Vos réponses sont conservées. Vérifiez votre connexion puis réessayez.
               </p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
                 <Button
                   onClick={() => submitLevelTest(levelTestAnswers)}
-                  className="bg-gradient-to-r from-blue-500 to-purple-600"
+                  className="bg-[var(--ink)]"
                 >
                   Réessayer l'envoi
                 </Button>
@@ -1063,15 +1064,15 @@ const OrientationTestScreens = () => {
 
     if (isEvaluatingLevel) {
       return (
-        <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center p-4">
-          <Card className="w-full max-w-2xl">
+        <div className="min-h-screen bg-[var(--cream)] text-[var(--ink)] flex items-center justify-center p-4">
+          <Card className="w-full max-w-2xl rounded-[32px] border-0 bg-white shadow-[0_24px_60px_-32px_rgba(29,42,58,.35)] ring-1 ring-black/5">
             <CardContent className="py-16 text-center">
-              <div className="mx-auto w-20 h-20 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center mb-6 animate-pulse">
+              <div className="mx-auto w-20 h-20 bg-[var(--ink)] rounded-full flex items-center justify-center mb-6 animate-pulse">
                 <Brain className="w-10 h-10 text-white" />
               </div>
               <h2 className="text-2xl font-bold mb-4">Analyse en cours...</h2>
-              <p className="text-gray-600 mb-6">Nous corrigeons vos réponses pour déterminer votre niveau</p>
-              <Loader2 className="w-8 h-8 animate-spin mx-auto text-purple-600" />
+              <p className="text-[var(--ink-soft)] mb-6">Nous corrigeons vos réponses pour déterminer votre niveau</p>
+              <Loader2 className="w-8 h-8 animate-spin mx-auto text-[var(--brand)]" />
             </CardContent>
           </Card>
         </div>
@@ -1079,12 +1080,12 @@ const OrientationTestScreens = () => {
     }
 
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center p-4">
-        <Card className="w-full max-w-2xl">
+      <div className="min-h-screen bg-[var(--cream)] text-[var(--ink)] flex items-center justify-center p-4">
+        <Card className="w-full max-w-2xl rounded-[32px] border-0 bg-white shadow-[0_24px_60px_-32px_rgba(29,42,58,.35)] ring-1 ring-black/5">
           <CardHeader>
             <div className="flex items-center gap-2 mb-4">
-              <Brain className="w-5 h-5 text-purple-600" />
-              <span className="text-sm text-gray-500">
+              <Brain className="w-5 h-5 text-[var(--brand)]" />
+              <span className="text-sm text-[var(--ink-soft)]">
                 Test de niveau - Question {currentLevelQuestion + 1} sur {levelTestQuestions.length}
               </span>
             </div>
@@ -1103,14 +1104,14 @@ const OrientationTestScreens = () => {
                 <button
                   key={`${question.questionId}-${idx}`}
                   onClick={() => handleLevelTestAnswer(option)}
-                  className="p-4 rounded-lg border-2 border-gray-200 hover:border-blue-500 hover:bg-blue-50 transition-all text-left"
+                  className="p-4 rounded-2xl border-2 border-[var(--line)] hover:border-[var(--gold)] hover:bg-[var(--gold-soft)] transition-all text-left"
                 >
                   <span className="font-medium">{String.fromCharCode(65 + idx)}.</span> {option}
                 </button>
               ))}
               <button
                 onClick={() => handleLevelTestAnswer("")}
-                className="p-3 rounded-lg border-2 border-dashed border-gray-300 text-gray-500 hover:bg-gray-50 transition-all text-center text-sm"
+                className="p-3 rounded-2xl border-2 border-dashed border-[var(--line)] text-[var(--ink-soft)] hover:bg-[var(--cream)] transition-all text-center text-sm"
               >
                 Je ne sais pas
               </button>
@@ -1124,7 +1125,7 @@ const OrientationTestScreens = () => {
                 <ArrowLeft className="mr-2 w-4 h-4" />
                 Retour
               </Button>
-              <span className="text-sm text-gray-500 self-center">
+              <span className="text-sm text-[var(--ink-soft)] self-center">
                 {Math.round(levelProgress)}% complété
               </span>
             </div>
@@ -1137,15 +1138,15 @@ const OrientationTestScreens = () => {
   // Loading level test screen
   if (isLoadingLevelTest) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center p-4">
-        <Card className="w-full max-w-2xl">
+      <div className="min-h-screen bg-[var(--cream)] text-[var(--ink)] flex items-center justify-center p-4">
+        <Card className="w-full max-w-2xl rounded-[32px] border-0 bg-white shadow-[0_24px_60px_-32px_rgba(29,42,58,.35)] ring-1 ring-black/5">
           <CardContent className="py-16 text-center">
-            <div className="mx-auto w-20 h-20 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center mb-6">
+            <div className="mx-auto w-20 h-20 bg-[var(--ink)] rounded-full flex items-center justify-center mb-6">
               <Brain className="w-10 h-10 text-white animate-pulse" />
             </div>
             <h2 className="text-2xl font-bold mb-4">Préparation du test de niveau</h2>
-            <p className="text-gray-600 mb-6">Préparation de vos questions...</p>
-            <Loader2 className="w-8 h-8 animate-spin mx-auto text-purple-600" />
+            <p className="text-[var(--ink-soft)] mb-6">Préparation de vos questions...</p>
+            <Loader2 className="w-8 h-8 animate-spin mx-auto text-[var(--brand)]" />
           </CardContent>
         </Card>
       </div>
@@ -1154,14 +1155,14 @@ const OrientationTestScreens = () => {
 
   // Main orientation question screen
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center p-4">
-      <Card className="w-full max-w-2xl">
+    <div className="min-h-screen bg-[var(--cream)] text-[var(--ink)] flex items-center justify-center p-4">
+      <Card className="w-full max-w-2xl rounded-[32px] border-0 bg-white shadow-[0_24px_60px_-32px_rgba(29,42,58,.35)] ring-1 ring-black/5">
         <CardHeader>
           <div className="flex items-center justify-between mb-4">
-            <span className="text-sm text-gray-500">
+            <span className="text-sm text-[var(--ink-soft)]">
               Question {currentStep + 1} sur {totalQuestions}
             </span>
-            <span className="text-sm font-medium text-blue-600">
+            <span className="text-sm font-medium text-[var(--brand)]">
               {Math.round(progress)}%
             </span>
           </div>
@@ -1177,25 +1178,25 @@ const OrientationTestScreens = () => {
                 <button
                   key={option.value}
                   onClick={() => handleSelect(option.value)}
-                  className={`p-4 rounded-lg border-2 transition-all text-left relative ${isSelected
-                    ? "border-blue-500 bg-blue-50 shadow-md"
-                    : "border-gray-200 hover:border-gray-300 hover:bg-gray-50"
+                  className={`p-4 rounded-2xl border-2 transition-all text-left relative ${isSelected
+                    ? "border-[var(--gold)] bg-[var(--gold-soft)] shadow-none"
+                    : "border-[var(--line)] hover:border-[var(--gold)] hover:bg-[var(--cream)]"
                     }`}
                 >
                   <div className="flex items-start gap-3">
-                    <div className={`flex-shrink-0 ${isSelected ? "text-blue-600" : "text-gray-400"}`}>
+                    <div className={`flex-shrink-0 ${isSelected ? "text-[var(--brand)]" : "text-[var(--ink-soft)]"}`}>
                       {option.icon}
                     </div>
                     <div>
-                      <h3 className={`font-medium ${isSelected ? "text-blue-700" : "text-gray-800"}`}>
+                      <h3 className={`font-medium ${isSelected ? "text-[var(--ink)]" : "text-[var(--ink)]"}`}>
                         {option.label}
                       </h3>
-                      <p className="text-sm text-gray-500 mt-1">{option.description}</p>
+                      <p className="text-sm text-[var(--ink-soft)] mt-1">{option.description}</p>
                     </div>
                   </div>
                   {isSelected && (
                     <div className="absolute top-2 right-2">
-                      <Check className="w-5 h-5 text-blue-500" />
+                      <Check className="w-5 h-5 text-[var(--gold-deep)]" />
                     </div>
                   )}
                 </button>
@@ -1214,7 +1215,7 @@ const OrientationTestScreens = () => {
             <Button
               onClick={handleNext}
               disabled={isSubmitting}
-              className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700"
+              className="btn-press rounded-2xl bg-[var(--gold)] font-bold text-[var(--ink)] [--lip:var(--gold-deep)] hover:bg-[var(--gold)]"
             >
               {currentStep === questions.length - 1 ? (
                 <>
@@ -1236,10 +1237,13 @@ const OrientationTestScreens = () => {
 };
 
 /** The test is in French: lay it out left to right (the app's global stylesheet sets right to left). */
-const OrientationTest = () => (
-  <div dir="ltr">
-    <OrientationTestScreens />
-  </div>
-);
+const OrientationTest = () => {
+  useBrandBody();
+  return (
+    <div dir="ltr">
+      <OrientationTestScreens />
+    </div>
+  );
+};
 
 export default OrientationTest;

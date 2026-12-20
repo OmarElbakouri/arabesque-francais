@@ -52,7 +52,11 @@ export interface ChapterPublic {
 export interface StudentCourseDTO {
   id: number;
   /** Language taught: "fr" (default) or "en" for English Professional Communication. */
+  /** "fr" | "fr-ar" | "en" | "en-fr": taught language + this student's explanation language. */
   language?: string;
+  /** Explanation language this student gets ("ar" | "fr") and the course's own default. */
+  explanation?: 'ar' | 'fr';
+  defaultExplanation?: 'ar' | 'fr';
   name: string;
   description: string;
   imageUrl: string | null;
@@ -203,6 +207,12 @@ export const courseService = {
   // ===== STUDENT API =====
 
   // Obtenir un cours avec ses chapitres et leçons (étudiant authentifié)
+  /** Chooses the explanation language of a course for the signed-in student ("ar" or "fr"). */
+  setExplanation: async (courseId: number, lang: 'ar' | 'fr'): Promise<{ language: string; explanation: 'ar' | 'fr'; defaultExplanation: 'ar' | 'fr' }> => {
+    const response = await api.put(`/student/courses/${courseId}/explanation`, null, { params: { lang } });
+    return response.data;
+  },
+
   getStudentCourse: async (courseId: number): Promise<StudentCourseDTO> => {
     const response = await api.get(`/student/courses/${courseId}`);
     // L'API peut retourner { data: {...} } ou directement l'objet

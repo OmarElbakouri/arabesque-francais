@@ -62,7 +62,7 @@ type Msg = { id: string; from: 'tutor' | 'you'; body: ReactNode; fix?: boolean }
  * A scripted 20-second mini-lesson played by the real avatar engine: pre-rendered voice lines (muted until the visitor
  * asks for sound) drive the gestures and lip sync, and the chat below follows the script. Runs only while in view.
  */
-export function HeroDemo({ t, initialLang, suspended = false }: { t: Copy['demo']; initialLang: DemoLang; suspended?: boolean }) {
+export function HeroDemo({ t, initialLang, suspended = false, locked = false }: { t: Copy['demo']; initialLang: DemoLang; suspended?: boolean; locked?: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const audios = useRef<Partial<Record<Line, HTMLAudioElement>>>({});
   const soundRef = useRef(false);
@@ -188,7 +188,7 @@ export function HeroDemo({ t, initialLang, suspended = false }: { t: Copy['demo'
           {sound ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
           {sound ? t.soundOff : t.soundOn}
         </button>
-        <div role="tablist" aria-label={t.pick} className="absolute inset-x-0 bottom-3 z-20 flex justify-center">
+        {!locked && <div role="tablist" aria-label={t.pick} className="absolute inset-x-0 bottom-3 z-20 flex justify-center">
           <div className="flex rounded-full bg-white/90 p-1 text-xs font-bold shadow-sm backdrop-blur">
             {(['en', 'fr'] as const).map(l => (
               <button key={l} role="tab" aria-selected={lang === l} onClick={() => { setLang(l); track('demo_language', { lang: l }); }}
@@ -197,7 +197,7 @@ export function HeroDemo({ t, initialLang, suspended = false }: { t: Copy['demo'
               </button>
             ))}
           </div>
-        </div>
+        </div>}
       </div>
 
       <div dir="rtl" className="flex h-[220px] flex-col justify-end gap-2 overflow-hidden px-1 pb-1 pt-3 text-[15px] leading-relaxed">

@@ -304,7 +304,7 @@ export default function AdminAICredits() {
       </div>
 
       {adjustingUser && <Card><CardHeader><CardTitle>Ajuster l’allocation de {adjustingUser.userName}</CardTitle></CardHeader><CardContent className="space-y-3">
-        <select aria-label="Service IA" className="border rounded p-2" value={adjustFeature} onChange={e => setAdjustFeature(e.target.value as typeof adjustFeature)} disabled={isResetting}>
+        <select aria-label="Service IA" className="h-10 rounded-xl border border-input bg-background px-3 text-sm" value={adjustFeature} onChange={e => setAdjustFeature(e.target.value as typeof adjustFeature)} disabled={isResetting}>
           <option value="voice_quiz">{TUTOR_NAME}</option><option value="quiz_ia">Exercices</option><option value="chatbot">Chatbot</option>
         </select>
         {adjustingUser.allowances?.[adjustFeature] && <AllowanceStatus info={adjustingUser.allowances[adjustFeature]} />}

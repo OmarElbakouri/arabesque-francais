@@ -119,6 +119,11 @@ export const useAuthStore = create<AuthState>()(
             phoneNumber: data.telephone,
           };
 
+          // English landing sign-ups see English courses only (backend: users.course_track)
+          if (data.courseTrack === 'EN') {
+            registerData.courseTrack = 'EN';
+          }
+
           // Ajouter le code promo s'il est fourni
           if (data.promoCode && data.promoCode.trim() !== '') {
             registerData.promoCode = data.promoCode.toUpperCase();

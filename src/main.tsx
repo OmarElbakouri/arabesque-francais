@@ -1,6 +1,8 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
+import "./styles/brand.css";
+import { applyTheme } from "./lib/theme";
 import { registerSW } from "virtual:pwa-register";
 
 // Register service worker with update handling
@@ -16,4 +18,5 @@ const updateSW = registerSW({
   },
 });
 
+applyTheme();
 createRoot(document.getElementById("root")!).render(<App />);

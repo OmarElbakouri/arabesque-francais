@@ -1,8 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { BrandPage, BrandCard, Pill, PressButton } from '@/components/brand/brand';
 import {
     Smartphone,
     Tablet,
@@ -132,201 +130,122 @@ export default function DevicesPage() {
         }
     };
 
+    const confirmClass = 'rounded-2xl bg-[var(--coral)] text-white hover:bg-[var(--coral-ink)]';
     return (
-        <div className="container mx-auto px-4 py-8 max-w-4xl">
-            {/* Header */}
-            <div className="mb-8">
-                <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-                    Mes Appareils
-                </h1>
-                <p className="text-gray-600 dark:text-gray-400">
+        <BrandPage>
+            <div dir="ltr" className="mx-auto max-w-4xl px-4 pb-20 pt-6 text-left sm:px-5 sm:pt-10">
+                <h1 className="font-display text-3xl font-extrabold sm:text-4xl">Mes Appareils</h1>
+                <p className="mt-2 text-[var(--ink-soft)] sm:text-lg">
                     Gérez les appareils connectés à votre compte. Maximum 3 appareils autorisés.
                 </p>
-            </div>
 
-            {/* Info Card */}
-            <Card className="mb-6 border-blue-200 bg-blue-50 dark:bg-blue-900/20 dark:border-blue-800">
-                <CardContent className="pt-6">
-                    <div className="flex items-start gap-4">
-                        <Shield className="h-8 w-8 text-blue-600 dark:text-blue-400 flex-shrink-0" />
-                        <div>
-                            <h3 className="font-semibold text-blue-900 dark:text-blue-100 mb-1">
-                                Sécurité du compte
-                            </h3>
-                            <p className="text-sm text-blue-700 dark:text-blue-300">
-                                Vous pouvez vous connecter sur <strong>maximum 3 appareils</strong> différents.
-                                Si vous vous connectez sur un 4ème appareil, le plus ancien sera automatiquement déconnecté.
-                                <br /><br />
-                                <strong>Note :</strong> Pendant un cours, une seule session peut être active à la fois.
-                                Si vous commencez un cours sur un autre appareil, l'ancienne session sera terminée.
-                            </p>
-                        </div>
-                    </div>
-                </CardContent>
-            </Card>
-
-            {/* Devices Count */}
-            <div className="flex items-center justify-between mb-6">
-                <div className="flex items-center gap-2">
-                    <Badge variant={devices.length >= 3 ? "destructive" : "secondary"}>
-                        {devices.length} / 3 appareils
-                    </Badge>
-                </div>
-
-                <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                        <Button variant="outline" className="text-red-600 border-red-200 hover:bg-red-50">
-                            <LogOut className="h-4 w-4 mr-2" />
-                            Déconnecter tous les appareils
-                        </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                        <AlertDialogHeader>
-                            <AlertDialogTitle>Déconnecter tous les appareils ?</AlertDialogTitle>
-                            <AlertDialogDescription>
-                                Vous serez déconnecté de tous vos appareils, y compris celui-ci.
-                                Vous devrez vous reconnecter.
-                            </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                            <AlertDialogCancel>Annuler</AlertDialogCancel>
-                            <AlertDialogAction
-                                onClick={logoutFromAllDevices}
-                                className="bg-red-600 hover:bg-red-700"
-                            >
-                                Déconnecter tout
-                            </AlertDialogAction>
-                        </AlertDialogFooter>
-                    </AlertDialogContent>
-                </AlertDialog>
-            </div>
-
-            {/* Devices List */}
-            {loading ? (
-                <div className="grid gap-4">
-                    {[1, 2, 3].map((i) => (
-                        <Card key={i} className="animate-pulse">
-                            <CardContent className="pt-6">
-                                <div className="flex items-center gap-4">
-                                    <div className="h-12 w-12 bg-gray-200 rounded-lg"></div>
-                                    <div className="flex-1">
-                                        <div className="h-5 w-32 bg-gray-200 rounded mb-2"></div>
-                                        <div className="h-4 w-48 bg-gray-200 rounded"></div>
-                                    </div>
-                                </div>
-                            </CardContent>
-                        </Card>
-                    ))}
-                </div>
-            ) : devices.length === 0 ? (
-                <Card>
-                    <CardContent className="py-12 text-center">
-                        <Smartphone className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                        <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
-                            Aucun appareil enregistré
-                        </h3>
-                        <p className="text-gray-600 dark:text-gray-400">
-                            Les appareils apparaîtront ici après votre connexion.
+                {/* Info */}
+                <div className="mt-6 flex items-start gap-4 rounded-[24px] bg-[var(--brand-soft)] p-5">
+                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/70 text-[var(--brand)]"><Shield className="h-5 w-5" /></span>
+                    <div>
+                        <h3 className="mb-1 font-bold text-[var(--brand)]">Sécurité du compte</h3>
+                        <p className="text-sm leading-relaxed text-[var(--ink)]">
+                            Vous pouvez vous connecter sur <strong>maximum 3 appareils</strong> différents.
+                            Si vous vous connectez sur un 4ème appareil, le plus ancien sera automatiquement déconnecté.
+                            <br /><br />
+                            <strong>Note :</strong> Pendant un cours, une seule session peut être active à la fois.
+                            Si vous commencez un cours sur un autre appareil, l'ancienne session sera terminée.
                         </p>
-                    </CardContent>
-                </Card>
-            ) : (
-                <div className="grid gap-4">
-                    {devices.map((device) => (
-                        <Card
-                            key={device.id}
-                            className={`transition-all ${device.isCurrentDevice
-                                    ? 'border-green-500 bg-green-50/50 dark:bg-green-900/10'
-                                    : ''
-                                }`}
-                        >
-                            <CardContent className="pt-6">
-                                <div className="flex items-center gap-4">
-                                    {/* Device Icon */}
-                                    <div className={`p-3 rounded-lg ${device.isCurrentDevice
-                                            ? 'bg-green-100 text-green-600 dark:bg-green-900 dark:text-green-400'
-                                            : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
-                                        }`}>
-                                        {getDeviceIcon(device.deviceType)}
-                                    </div>
-
-                                    {/* Device Info */}
-                                    <div className="flex-1">
-                                        <div className="flex items-center gap-2 mb-1">
-                                            <h3 className="font-semibold text-gray-900 dark:text-white">
-                                                {device.deviceName || 'Appareil inconnu'}
-                                            </h3>
-                                            {device.isCurrentDevice && (
-                                                <Badge className="bg-green-500 text-white">
-                                                    Cet appareil
-                                                </Badge>
-                                            )}
-                                        </div>
-
-                                        <div className="flex items-center gap-4 text-sm text-gray-600 dark:text-gray-400">
-                                            <span className="flex items-center gap-1">
-                                                <Clock className="h-3 w-3" />
-                                                {formatDate(device.lastLoginAt)}
-                                            </span>
-                                            {device.ipAddress && (
-                                                <span className="flex items-center gap-1">
-                                                    <Wifi className="h-3 w-3" />
-                                                    {device.ipAddress}
-                                                </span>
-                                            )}
-                                        </div>
-                                    </div>
-
-                                    {/* Actions */}
-                                    {!device.isCurrentDevice && (
-                                        <AlertDialog>
-                                            <AlertDialogTrigger asChild>
-                                                <Button
-                                                    variant="ghost"
-                                                    size="icon"
-                                                    className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                                                    disabled={removing === device.id}
-                                                >
-                                                    {removing === device.id ? (
-                                                        <span className="animate-spin">⏳</span>
-                                                    ) : (
-                                                        <Trash2 className="h-5 w-5" />
-                                                    )}
-                                                </Button>
-                                            </AlertDialogTrigger>
-                                            <AlertDialogContent>
-                                                <AlertDialogHeader>
-                                                    <AlertDialogTitle>Supprimer cet appareil ?</AlertDialogTitle>
-                                                    <AlertDialogDescription>
-                                                        L'appareil "{device.deviceName}" sera déconnecté de votre compte.
-                                                        Pour le réutiliser, vous devrez vous reconnecter.
-                                                    </AlertDialogDescription>
-                                                </AlertDialogHeader>
-                                                <AlertDialogFooter>
-                                                    <AlertDialogCancel>Annuler</AlertDialogCancel>
-                                                    <AlertDialogAction
-                                                        onClick={() => removeDevice(device.id)}
-                                                        className="bg-red-600 hover:bg-red-700"
-                                                    >
-                                                        Supprimer
-                                                    </AlertDialogAction>
-                                                </AlertDialogFooter>
-                                            </AlertDialogContent>
-                                        </AlertDialog>
-                                    )}
-                                </div>
-                            </CardContent>
-                        </Card>
-                    ))}
+                    </div>
                 </div>
-            )}
 
-            {/* Back Button */}
-            <div className="mt-8">
-                <Button variant="outline" onClick={() => navigate(-1)}>
-                    ← Retour
-                </Button>
+                {/* Count + log out everywhere */}
+                <div className="mt-6 mb-4 flex flex-wrap items-center justify-between gap-3">
+                    <Pill tone={devices.length >= 3 ? 'coral' : 'plain'} className="text-sm">{devices.length} / 3 appareils</Pill>
+                    <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                            <PressButton tone="white" size="sm" className="text-[var(--coral-ink)]">
+                                <LogOut className="h-4 w-4" />
+                                Déconnecter tous les appareils
+                            </PressButton>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent className="rounded-[28px]">
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>Déconnecter tous les appareils ?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    Vous serez déconnecté de tous vos appareils, y compris celui-ci.
+                                    Vous devrez vous reconnecter.
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel className="rounded-2xl">Annuler</AlertDialogCancel>
+                                <AlertDialogAction onClick={logoutFromAllDevices} className={confirmClass}>Déconnecter tout</AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
+                </div>
+
+                {loading ? (
+                    <div className="grid gap-3">
+                        {[1, 2, 3].map((i) => (
+                            <div key={i} className="flex animate-pulse items-center gap-4 rounded-[24px] bg-white p-5 ring-1 ring-black/5">
+                                <div className="h-12 w-12 rounded-2xl bg-[var(--cream-deep)]" />
+                                <div className="flex-1">
+                                    <div className="mb-2 h-5 w-32 rounded bg-[var(--cream-deep)]" />
+                                    <div className="h-4 w-48 rounded bg-[var(--cream-deep)]" />
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                ) : devices.length === 0 ? (
+                    <BrandCard className="py-12 text-center">
+                        <Smartphone className="mx-auto mb-4 h-12 w-12 text-[var(--ink-soft)]" />
+                        <h3 className="mb-2 text-lg font-bold">Aucun appareil enregistré</h3>
+                        <p className="text-[var(--ink-soft)]">Les appareils apparaîtront ici après votre connexion.</p>
+                    </BrandCard>
+                ) : (
+                    <div className="grid gap-3">
+                        {devices.map((device) => (
+                            <div key={device.id}
+                                className={`flex items-center gap-4 rounded-[24px] bg-white p-4 ring-1 sm:p-5 ${device.isCurrentDevice ? 'ring-2 ring-[var(--mint)]' : 'ring-black/5'}`}>
+                                <div className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl ${device.isCurrentDevice ? 'bg-[var(--mint-soft)] text-[var(--mint-ink)]' : 'bg-[var(--cream)] text-[var(--ink-soft)]'}`}>
+                                    {getDeviceIcon(device.deviceType)}
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                    <div className="mb-1 flex flex-wrap items-center gap-2">
+                                        <h3 className="truncate font-bold">{device.deviceName || 'Appareil inconnu'}</h3>
+                                        {device.isCurrentDevice && <Pill tone="mint">Cet appareil</Pill>}
+                                    </div>
+                                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[var(--ink-soft)]">
+                                        <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{formatDate(device.lastLoginAt)}</span>
+                                        {device.ipAddress && <span className="flex items-center gap-1"><Wifi className="h-3 w-3" />{device.ipAddress}</span>}
+                                    </div>
+                                </div>
+                                {!device.isCurrentDevice && (
+                                    <AlertDialog>
+                                        <AlertDialogTrigger asChild>
+                                            <button type="button" disabled={removing === device.id} aria-label="Supprimer cet appareil"
+                                                className="grid h-10 w-10 place-items-center rounded-full text-[var(--coral-ink)] hover:bg-[var(--coral-soft)] disabled:opacity-50">
+                                                {removing === device.id ? <span className="animate-spin">⏳</span> : <Trash2 className="h-5 w-5" />}
+                                            </button>
+                                        </AlertDialogTrigger>
+                                        <AlertDialogContent className="rounded-[28px]">
+                                            <AlertDialogHeader>
+                                                <AlertDialogTitle>Supprimer cet appareil ?</AlertDialogTitle>
+                                                <AlertDialogDescription>
+                                                    L'appareil "{device.deviceName}" sera déconnecté de votre compte.
+                                                    Pour le réutiliser, vous devrez vous reconnecter.
+                                                </AlertDialogDescription>
+                                            </AlertDialogHeader>
+                                            <AlertDialogFooter>
+                                                <AlertDialogCancel className="rounded-2xl">Annuler</AlertDialogCancel>
+                                                <AlertDialogAction onClick={() => removeDevice(device.id)} className={confirmClass}>Supprimer</AlertDialogAction>
+                                            </AlertDialogFooter>
+                                        </AlertDialogContent>
+                                    </AlertDialog>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                )}
+
+                <PressButton tone="white" size="sm" className="mt-8" onClick={() => navigate(-1)}>← Retour</PressButton>
             </div>
-        </div>
+        </BrandPage>
     );
 }

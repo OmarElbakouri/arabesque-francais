@@ -1,30 +1,46 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, Users, Clock, BookOpen, GraduationCap, Trophy, Star, ArrowRight, Play, Award } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { motion } from 'framer-motion';
+import { Search, BookOpen, ArrowLeft, PlayCircle } from 'lucide-react';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { courseService, CoursePublic } from '@/services/courseService';
+import { courseService, CoursePublic, type CourseProgressDTO } from '@/services/courseService';
 import { useToast } from '@/hooks/use-toast';
+import { useAuthStore } from '@/stores/authStore';
 import { SecureImage } from '@/components/SecureImage';
-import logo from '@/assets/logo.jpg';
-import professor from '@/assets/professor.jpg';
+import { BrandPage, Pill, PressButton, pressClass } from '@/components/brand/brand';
+import { rise } from '@/pages/landing/motion';
+import { lastCourseId, presentationFor } from '@/pages/landing/data';
+
+const LEVEL_ICON: Record<string, string> = { 'Débutant': '🌱', 'Intermédiaire': '🚀', 'Avancé': '👑' };
+
+/** Arabic name (as on the landing) with the course's own name under it; unknown courses keep their own name. */
+function courseNames(course: CoursePublic) {
+  const p = presentationFor(course.imageUrl);
+  return { title: p?.name.ar ?? course.name, original: p ? course.name : undefined, levels: p?.levels, taught: p?.taught ?? (course.language === 'en' ? 'en' : 'fr') };
+}
 
 export default function Courses() {
   const { toast } = useToast();
+  const user = useAuthStore(s => s.user);
   const [courses, setCourses] = useState<CoursePublic[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [niveauFilter, setNiveauFilter] = useState('all');
-  const [hoveredCourse, setHoveredCourse] = useState<number | null>(null);
+  const [lastId] = useState(lastCourseId);
+  const [lastProgress, setLastProgress] = useState<CourseProgressDTO | null>(null);
 
   useEffect(() => {
     // Clean up orientation result from sessionStorage (no longer needed)
     sessionStorage.removeItem('orientationResult');
     loadCourses();
   }, []);
+
+  // Progress of the last course opened, for the "continue" card (silently skipped if it fails).
+  useEffect(() => {
+    if (!lastId) return;
+    courseService.getCourseProgress(lastId).then(setLastProgress).catch(() => setLastProgress(null));
+  }, [lastId]);
 
   const loadCourses = async () => {
     try {
@@ -43,305 +59,151 @@ export default function Courses() {
     }
   };
 
+  const query = searchTerm.trim().toLowerCase();
   const filteredCourses = courses.filter(course => {
-    const matchesSearch = course.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         course.description.toLowerCase().includes(searchTerm.toLowerCase());
+    const names = courseNames(course);
+    const matchesSearch = !query || [course.name, course.description, names.title].some(v => (v ?? '').toLowerCase().includes(query));
     const matchesNiveau = niveauFilter === 'all' || course.level === niveauFilter;
     return matchesSearch && matchesNiveau;
   });
 
-  const getLevelConfig = (level: string) => {
-    switch (level) {
-      case 'Débutant':
-        return { 
-          gradient: 'from-primary to-primary/80', 
-          icon: '🌱',
-          color: 'text-primary',
-          bg: 'bg-primary/10'
-        };
-      case 'Intermédiaire':
-        return { 
-          gradient: 'from-secondary to-secondary/80', 
-          icon: '🚀',
-          color: 'text-secondary',
-          bg: 'bg-secondary/10'
-        };
-      case 'Avancé':
-        return { 
-          gradient: 'from-primary via-secondary to-primary', 
-          icon: '👑',
-          color: 'text-primary',
-          bg: 'bg-primary/10'
-        };
-      default:
-        return { 
-          gradient: 'from-primary to-secondary', 
-          icon: '📚',
-          color: 'text-primary',
-          bg: 'bg-primary/10'
-        };
-    }
-  };
+  // Only a course that is still in the student's list (an English-track student never sees a French "continue").
+  const lastCourse = lastId ? courses.find(c => c.id === lastId) : undefined;
+  const lastPercent = Math.round(lastProgress?.progressPercentage ?? 0);
 
   return (
-    <div dir="ltr" className="min-h-screen bg-white">
-      {/* Hero Section */}
-      <div className="relative bg-gradient-to-br from-slate-800 via-slate-900 to-slate-800 overflow-hidden">
-        {/* Background decorations */}
-        <div className="absolute inset-0">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-primary/20 rounded-full blur-3xl" />
-          <div className="absolute bottom-0 left-0 w-96 h-96 bg-secondary/20 rounded-full blur-3xl" />
-        </div>
-        
-        <div className="relative container mx-auto px-4 py-16 lg:py-24">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            {/* Left - Professor Image */}
-            <div className="flex justify-center lg:justify-start order-1">
-              <div className="relative">
-                {/* Glow */}
-                <div className="absolute -inset-4 bg-gradient-to-br from-primary/40 to-secondary/40 rounded-full blur-3xl opacity-50" />
-                
-                {/* Image */}
-                <div className="relative w-64 h-64 md:w-80 md:h-80 rounded-full overflow-hidden border-4 border-white/20 shadow-2xl">
-                  <img 
-                    src={professor} 
-                    alt="Votre Formateur" 
-                    className="w-full h-full object-cover object-top"
-                  />
-                </div>
-                
-                {/* Badge Experience */}
-                <div className="absolute top-4 -right-4 px-4 py-2 bg-secondary rounded-full shadow-lg">
-                  <div className="flex items-center gap-2">
-                    <Star className="w-4 h-4 text-white fill-white" />
-                    <span className="text-white font-bold text-sm">+10 ans</span>
-                  </div>
-                </div>
-                
-                {/* Badge Certified */}
-                <div className="absolute -bottom-2 left-4 px-4 py-2 bg-primary rounded-full shadow-lg">
-                  <div className="flex items-center gap-2">
-                    <Award className="w-4 h-4 text-white" />
-                    <span className="text-white font-bold text-sm">Expert Certifié</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            
-            {/* Right - Content */}
-            <div className="text-left order-2">
-              {/* Logo Badge */}
-              <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-white/10 border border-white/20 mb-6">
-                <img src={logo} alt="BCLT" className="w-10 h-10 rounded-lg" />
-                <div>
-                  <p className="text-white font-bold">BCLT الفرنسية</p>
-                  <p className="text-secondary text-xs">Centre de Formation</p>
-                </div>
-              </div>
-              
-              {/* Title */}
-              <h1 className="text-4xl md:text-5xl font-black text-white mb-4">
-                Maîtrisez le{' '}
-                <span className="text-secondary">Français</span>
-                <br />avec Excellence
-              </h1>
-              
-              {/* Description */}
-              <p className="text-lg text-white/70 mb-8 max-w-lg">
-                Des formations professionnelles conçues par des experts pour vous accompagner vers la maîtrise parfaite de la langue française
-              </p>
-              
-              {/* Stats */}
-              <div className="flex flex-wrap gap-6">
-                <div className="flex items-center gap-3 px-4 py-3 bg-white/10 rounded-xl">
-                  <div className="p-2 bg-secondary rounded-lg">
-                    <GraduationCap className="w-5 h-5 text-white" />
-                  </div>
-                  <div>
-                    <p className="text-xl font-bold text-white">{courses.length}+</p>
-                    <p className="text-xs text-white/60">Formations</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3 px-4 py-3 bg-white/10 rounded-xl">
-                  <div className="p-2 bg-primary rounded-lg">
-                    <Users className="w-5 h-5 text-white" />
-                  </div>
-                  <div>
-                    <p className="text-xl font-bold text-white">15000+</p>
-                    <p className="text-xs text-white/60">Étudiants</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3 px-4 py-3 bg-white/10 rounded-xl">
-                  <div className="p-2 bg-secondary rounded-lg">
-                    <Trophy className="w-5 h-5 text-white" />
-                  </div>
-                  <div>
-                    <p className="text-xl font-bold text-white">98%</p>
-                    <p className="text-xs text-white/60">Satisfaction</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+    <BrandPage>
+      <div dir="rtl" className="mx-auto max-w-6xl px-4 pb-20 pt-8 sm:px-5 sm:pt-12">
+        {/* Welcome */}
+        <motion.div {...rise}>
+          <h1 className="font-display text-3xl font-extrabold sm:text-4xl">
+            مرحبًا{user?.prenom ? `، ${user.prenom}` : ''} 👋
+          </h1>
+          <p className="mt-2 text-[var(--ink-soft)] sm:text-lg">اختر دورة وتابع التعلّم مع الأستاذ أنس.</p>
+        </motion.div>
 
-      {/* Mini Navbar Filters */}
-      <div className="sticky top-0 z-40 bg-white border-b shadow-sm">
-        <div className="container mx-auto px-4">
-          <div className="flex items-center justify-between py-4 gap-4">
-            {/* Search */}
-            <div className="flex-1 max-w-md">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                <Input
-                  placeholder="Rechercher une formation..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 h-10 rounded-lg border-gray-200 focus:border-primary bg-gray-50"
-                />
+        {/* Continue where you stopped */}
+        {lastCourse && (
+          <motion.div {...rise} transition={{ ...rise.transition, delay: .05 }}
+            className="mt-6 flex flex-col gap-4 overflow-hidden rounded-[28px] bg-white p-4 ring-1 ring-black/5 sm:flex-row sm:items-center sm:p-5">
+            <div className="flex min-w-0 flex-1 items-center gap-4">
+              <div className="h-20 w-32 shrink-0 overflow-hidden rounded-2xl bg-[var(--cream-deep)]">
+                {lastCourse.imageUrl && <SecureImage src={lastCourse.imageUrl} alt="" className="h-full w-full object-cover" />}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold text-[var(--gold-deep)]">تابع من حيث توقّفت</p>
+                <h2 className="font-display truncate text-xl font-bold">{courseNames(lastCourse).title}</h2>
+                <div className="mt-2 flex items-center gap-3">
+                  <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[var(--cream-deep)]">
+                    <div className="h-full rounded-full bg-[var(--mint)] transition-all" style={{ width: `${lastPercent}%` }} />
+                  </div>
+                  <span dir="ltr" className="text-sm font-bold text-[var(--mint-ink)]">{lastPercent}%</span>
+                </div>
               </div>
             </div>
-            
-            {/* Level Filter */}
-            <Select value={niveauFilter} onValueChange={setNiveauFilter}>
-              <SelectTrigger className="w-48 h-10 rounded-lg border-gray-200 bg-gray-50">
+            <Link to={`/learn/${lastCourse.id}`} className={`${pressClass('gold')} shrink-0`}>
+              <PlayCircle className="h-5 w-5" /> متابعة
+            </Link>
+          </motion.div>
+        )}
+
+        {/* Search + level */}
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="relative flex-1 sm:max-w-md">
+            <Search className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-soft)]" />
+            <Input
+              placeholder="Rechercher une formation..."
+              dir="auto"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="h-11 rounded-full border-[var(--line)] bg-white pr-11 shadow-none focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--gold)_30%,transparent)] focus-visible:ring-offset-0"
+            />
+          </div>
+          <div className="flex items-center gap-3">
+            <Select value={niveauFilter} onValueChange={setNiveauFilter} dir="rtl">
+              <SelectTrigger dir="ltr" className="h-11 w-48 rounded-full border-[var(--line)] bg-white shadow-none">
                 <SelectValue placeholder="Tous les niveaux" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="rounded-2xl">
                 <SelectItem value="all">📚 Tous les niveaux</SelectItem>
                 <SelectItem value="Débutant">🌱 Débutant</SelectItem>
                 <SelectItem value="Intermédiaire">🚀 Intermédiaire</SelectItem>
                 <SelectItem value="Avancé">👑 Avancé</SelectItem>
               </SelectContent>
             </Select>
-            
-            {/* Results count */}
-            <div className="flex items-center gap-2 px-4 py-2 bg-primary/10 rounded-lg">
-              <span className="text-sm text-gray-600">Résultats:</span>
-              <span className="font-bold text-primary">{filteredCourses.length}</span>
-            </div>
+            <Pill tone="plain" dir="ltr" className="h-11 px-4 text-sm">
+              Résultats: <span className="text-[var(--ink)]">{filteredCourses.length}</span>
+            </Pill>
           </div>
         </div>
-      </div>
 
-      {/* Courses Section */}
-      <div className="container mx-auto px-4 py-12">
-        {/* Loading State */}
+        {/* Loading */}
         {loading && (
-          <div className="flex flex-col justify-center items-center py-20">
-            <div className="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
-            <p className="mt-4 text-gray-500">Chargement des formations...</p>
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+            {[0, 1, 2].map(i => (
+              <div key={i} className="overflow-hidden rounded-[24px] bg-white ring-1 ring-black/5">
+                <div className="aspect-[20/11] animate-pulse bg-[var(--cream-deep)]" />
+                <div className="space-y-3 p-5">
+                  <div className="h-5 w-2/3 animate-pulse rounded-full bg-[var(--cream-deep)]" />
+                  <div className="h-4 w-1/2 animate-pulse rounded-full bg-[var(--cream-deep)]" />
+                </div>
+              </div>
+            ))}
           </div>
         )}
 
-        {/* Empty State */}
+        {/* Empty */}
         {!loading && filteredCourses.length === 0 && (
-          <div className="text-center py-20">
-            <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-gray-100 flex items-center justify-center">
-              <BookOpen className="h-10 w-10 text-gray-400" />
+          <div className="mt-8 rounded-[28px] bg-white px-6 py-16 text-center ring-1 ring-black/5">
+            <div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-full bg-[var(--brand-soft)]">
+              <BookOpen className="h-8 w-8 text-[var(--brand)]" />
             </div>
-            <h3 className="text-xl font-bold mb-2">Aucune formation trouvée</h3>
-            <p className="text-gray-500 mb-4">Essayez de modifier vos critères de recherche</p>
-            <Button variant="outline" onClick={() => { setSearchTerm(''); setNiveauFilter('all'); }}>
+            <h3 className="font-display text-xl font-bold">Aucune formation trouvée</h3>
+            <p className="mb-5 mt-1 text-[var(--ink-soft)]">Essayez de modifier vos critères de recherche</p>
+            <PressButton tone="white" onClick={() => { setSearchTerm(''); setNiveauFilter('all'); }}>
               Réinitialiser les filtres
-            </Button>
+            </PressButton>
           </div>
         )}
 
-        {/* Courses Grid */}
+        {/* Courses */}
         {!loading && filteredCourses.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredCourses.map((course) => {
-              const levelConfig = getLevelConfig(course.level);
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredCourses.map((course, i) => {
+              const names = courseNames(course);
               return (
-                <Card 
-                  key={course.id} 
-                  className="group overflow-hidden border border-gray-100 hover:border-primary/30 hover:shadow-xl transition-all duration-300 bg-white"
-                  onMouseEnter={() => setHoveredCourse(course.id)}
-                  onMouseLeave={() => setHoveredCourse(null)}
-                >
-                  {/* Image */}
-                  <div className="relative h-48 overflow-hidden bg-gray-100">
+                <motion.article key={course.id} {...rise} transition={{ ...rise.transition, delay: Math.min(i, 6) * .05 }}
+                  className="group flex flex-col overflow-hidden rounded-[24px] bg-white ring-1 ring-black/5 transition-shadow hover:shadow-[0_20px_40px_-20px_rgba(78,106,136,.4)]">
+                  <Link to={`/courses/${course.id}`} className="block overflow-hidden" tabIndex={-1} aria-hidden>
                     {course.imageUrl ? (
-                      <SecureImage
-                        src={course.imageUrl}
-                        alt={course.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
+                      <SecureImage src={course.imageUrl} alt="" className="aspect-[20/11] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
                     ) : (
-                      <div className={`w-full h-full bg-gradient-to-br ${levelConfig.gradient} flex items-center justify-center`}>
-                        <span className="text-5xl">{levelConfig.icon}</span>
-                      </div>
+                      <div className="grid aspect-[20/11] w-full place-items-center bg-[var(--brand-soft)] text-5xl">{LEVEL_ICON[course.level] ?? '📚'}</div>
                     )}
-                    
-                    {/* Overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                    
-                    {/* Badges */}
-                    <div className="absolute top-3 left-3 flex gap-2">
-                      <Badge className="bg-white text-gray-800 border-0 shadow-sm">
-                        {levelConfig.icon} {course.level}
-                      </Badge>
+                  </Link>
+                  <div className="flex flex-1 flex-col p-5">
+                    <h3 className="font-display text-xl font-bold leading-snug">{names.title}</h3>
+                    {names.original && <p dir="ltr" className="mt-0.5 text-end text-sm text-[var(--ink-soft)]">{names.original}</p>}
+                    {course.description && (
+                      <p dir="auto" className="mt-2 line-clamp-2 text-sm leading-relaxed text-[var(--ink-soft)]">{course.description}</p>
+                    )}
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      <Pill tone="brand">{names.taught === 'en' ? '🇬🇧 English' : '🇫🇷 Français'}</Pill>
+                      {names.levels ? <Pill tone="mint" dir="ltr">{names.levels}</Pill> : course.level && <Pill tone="mint" dir="ltr">{LEVEL_ICON[course.level]} {course.level}</Pill>}
+                      <Pill tone="gold" dir="ltr">{course.totalChapters} chapitres</Pill>
                     </div>
-                    
-                    {course.status === 'PUBLISHED' && (
-                      <div className="absolute top-3 right-3">
-                        <Badge className="bg-primary text-white border-0 shadow-sm">
-                          Disponible
-                        </Badge>
-                      </div>
-                    )}
-                    
-                    {/* Play button on hover */}
-                    <div className={`absolute inset-0 flex items-center justify-center transition-opacity duration-300 ${hoveredCourse === course.id ? 'opacity-100' : 'opacity-0'}`}>
-                      <div className="w-14 h-14 rounded-full bg-white/90 flex items-center justify-center shadow-lg">
-                        <Play className="w-6 h-6 text-primary fill-primary ml-1" />
-                      </div>
+                    <div className="mt-auto pt-5">
+                      <Link to={`/courses/${course.id}`} className={`${pressClass('gold')} w-full`}>
+                        <bdi>Découvrir le cours</bdi> <ArrowLeft className="h-4 w-4" />
+                      </Link>
                     </div>
                   </div>
-                  
-                  <CardContent className="p-5">
-                    {/* Title */}
-                    <h3 className="text-lg font-bold text-gray-900 mb-2 line-clamp-1 group-hover:text-primary transition-colors">
-                      {course.name}
-                    </h3>
-                    
-                    {/* Description */}
-                    <p className="text-gray-500 text-sm mb-4 line-clamp-2">
-                      {course.description}
-                    </p>
-                    
-                    {/* Stats */}
-                    <div className="flex items-center gap-4 mb-4 text-sm text-gray-500">
-                      <div className="flex items-center gap-1.5">
-                        <BookOpen className="w-4 h-4 text-primary" />
-                        <span>{course.totalChapters} chapitres</span>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <Clock className="w-4 h-4 text-secondary" />
-                        <span>{course.durationHours}h</span>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <Users className="w-4 h-4 text-primary" />
-                        <span>{course.totalStudents}</span>
-                      </div>
-                    </div>
-                    
-                    {/* CTA */}
-                    <Link to={`/courses/${course.id}`}>
-                      <Button className="w-full h-11 rounded-lg bg-primary hover:bg-primary/90 text-white font-medium">
-                        Découvrir le cours
-                        <ArrowRight className="w-4 h-4 ml-2" />
-                      </Button>
-                    </Link>
-                  </CardContent>
-                </Card>
+                </motion.article>
               );
             })}
           </div>
         )}
       </div>
-    </div>
+    </BrandPage>
   );
 }

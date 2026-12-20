@@ -1,12 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Camera, Edit, Save, Shield, Loader2, Eye, EyeOff, Smartphone } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Edit, Save, Shield, Loader2, Eye, EyeOff, Smartphone, UserRound, ChevronLeft } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Badge } from '@/components/ui/badge';
+import { BrandPage, BrandCard, Pill, PressButton, type PillTone } from '@/components/brand/brand';
 import { useAuthStore } from '@/stores/authStore';
 import { toast } from '@/hooks/use-toast';
 import api from '@/lib/api';
@@ -132,230 +130,135 @@ export default function Profile() {
     }
   };
 
-  const planColors: Record<string, string> = {
-    FREE: 'bg-gray-500 text-white',
-    NORMAL: 'bg-blue-500 text-white',
-    VIP: 'bg-gradient-to-r from-yellow-500 to-orange-500 text-white',
-  };
-
-  const planLabels: Record<string, string> = {
-    FREE: 'مجاني',
-    NORMAL: 'عادي',
-    VIP: 'VIP',
-  };
-
-  const getPlanBadge = () => {
-    if (user?.role === 'ADMIN') {
-      return { colorClass: 'bg-red-500 text-white', label: 'مدير' };
-    }
-    if (user?.role === 'COMMERCIAL') {
-      return { colorClass: 'bg-green-500 text-white', label: 'تجاري' };
-    }
+  const getPlanBadge = (): { tone: PillTone; label: string } => {
+    if (user?.role === 'ADMIN') return { tone: 'coral', label: 'مدير' };
+    if (user?.role === 'COMMERCIAL') return { tone: 'mint', label: 'تجاري' };
     const plan = user?.plan || 'FREE';
-    const colorClass = planColors[plan] || planColors.FREE;
-    const label = planLabels[plan] || planLabels.FREE;
-    return { colorClass, label };
+    return plan === 'VIP' ? { tone: 'gold', label: 'VIP' } : plan === 'NORMAL' ? { tone: 'brand', label: 'عادي' } : { tone: 'plain', label: 'مجاني' };
   };
 
-  return (
-    <div className="min-h-screen bg-background">
-      <div className="container mx-auto px-4 py-8">
-        {/* Profile Header */}
-        <Card className="mb-8 shadow-custom-lg">
-          <CardContent className="pt-6">
-            <div className="flex flex-col md:flex-row items-center gap-6">
-              <div className="relative">
-                <div className="w-32 h-32 rounded-full bg-gradient-hero flex items-center justify-center text-white text-4xl font-bold">
-                  {user?.prenom?.[0]}{user?.nom?.[0]}
-                </div>
-                <Button
-                  size="icon"
-                  className="absolute bottom-0 left-0 rounded-full"
-                  variant="secondary"
-                >
-                  <Camera className="h-4 w-4" />
-                </Button>
-              </div>
-              <div className="flex-1 text-center md:text-right">
-                <div className="flex items-center justify-center md:justify-end gap-3 mb-2">
-                  <h1 className="text-3xl font-bold">{user?.prenom} {user?.nom}</h1>
-                  <Badge className={getPlanBadge().colorClass}>{getPlanBadge().label}</Badge>
-                </div>
-                <p className="text-muted-foreground mb-2">{user?.email}</p>
-                <p className="text-sm text-muted-foreground">
-                  عضو منذ: {user?.dateInscription ? new Date(user.dateInscription).toLocaleDateString('ar-MA') : '-'}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+  const tabClass = 'rounded-full px-4 py-2 text-sm font-bold text-[var(--ink-soft)] data-[state=active]:bg-[var(--ink)] data-[state=active]:text-white data-[state=active]:shadow-none';
+  const inputClass = 'h-12 rounded-2xl border-[var(--line)] bg-white text-[15px] disabled:opacity-100 disabled:bg-[var(--cream)]';
+  const badge = getPlanBadge();
+  const initials = `${user?.prenom?.[0] ?? ''}${user?.nom?.[0] ?? ''}` || (user?.email?.[0] ?? '?').toUpperCase();
 
-        {/* Tabs - Personal Info, Security, and Devices */}
-        <Tabs defaultValue="info" className="w-full">
-          <TabsList className="w-full justify-start mb-6">
-            <TabsTrigger value="info">المعلومات الشخصية</TabsTrigger>
-            <TabsTrigger value="security">الأمان</TabsTrigger>
-            <TabsTrigger value="devices" onClick={() => navigate('/devices')}>
-              <Smartphone className="h-4 w-4 ml-2" />
-              الأجهزة
-            </TabsTrigger>
-          </TabsList>
-
-          {/* Personal Info */}
-          <TabsContent value="info">
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between">
-                <CardTitle>المعلومات الشخصية</CardTitle>
-                {isEditing ? (
-                  <Button onClick={handleSave} size="sm" disabled={loading}>
-                    {loading ? (
-                      <Loader2 className="h-4 w-4 ml-2 animate-spin" />
-                    ) : (
-                      <Save className="h-4 w-4 ml-2" />
-                    )}
-                    حفظ
-                  </Button>
-                ) : (
-                  <Button onClick={() => setIsEditing(true)} variant="outline" size="sm">
-                    <Edit className="h-4 w-4 ml-2" />
-                    تعديل
-                  </Button>
-                )}
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <Label htmlFor="firstName">الاسم</Label>
-                    <Input
-                      id="firstName"
-                      value={formData.firstName}
-                      onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-                      disabled={!isEditing}
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="lastName">اللقب</Label>
-                    <Input
-                      id="lastName"
-                      value={formData.lastName}
-                      onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-                      disabled={!isEditing}
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="email">البريد الإلكتروني</Label>
-                    <Input
-                      id="email"
-                      type="email"
-                      autoCapitalize="none"
-                      autoCorrect="off"
-                      spellCheck={false}
-                      value={user?.email || ''}
-                      disabled={true}
-                      className="bg-muted"
-                    />
-                    <p className="text-xs text-muted-foreground mt-1">لا يمكن تغيير البريد الإلكتروني</p>
-                  </div>
-                  <div>
-                    <Label htmlFor="phoneNumber">رقم الهاتف</Label>
-                    <Input
-                      id="phoneNumber"
-                      value={formData.phoneNumber}
-                      onChange={(e) => setFormData({ ...formData, phoneNumber: e.target.value })}
-                      disabled={!isEditing}
-                    />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          {/* Security - Password Change Only */}
-          <TabsContent value="security">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Shield className="h-5 w-5" />
-                  تغيير كلمة المرور
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4 max-w-md">
-                  <div>
-                    <Label>كلمة المرور الحالية</Label>
-                    <div className="relative">
-                      <Input
-                        type={showCurrentPassword ? "text" : "password"}
-                        placeholder="••••••••"
-                        value={passwordData.currentPassword}
-                        onChange={(e) => setPasswordData({ ...passwordData, currentPassword: e.target.value })}
-                        className="text-right pl-10"
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="absolute left-2 top-1/2 -translate-y-1/2 h-7 w-7"
-                        onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                      >
-                        {showCurrentPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                      </Button>
-                    </div>
-                  </div>
-                  <div>
-                    <Label>كلمة المرور الجديدة</Label>
-                    <div className="relative">
-                      <Input
-                        type={showNewPassword ? "text" : "password"}
-                        placeholder="••••••••"
-                        value={passwordData.newPassword}
-                        onChange={(e) => setPasswordData({ ...passwordData, newPassword: e.target.value })}
-                        className="text-right pl-10"
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="absolute left-2 top-1/2 -translate-y-1/2 h-7 w-7"
-                        onClick={() => setShowNewPassword(!showNewPassword)}
-                      >
-                        {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                      </Button>
-                    </div>
-                  </div>
-                  <div>
-                    <Label>تأكيد كلمة المرور</Label>
-                    <div className="relative">
-                      <Input
-                        type={showConfirmPassword ? "text" : "password"}
-                        placeholder="••••••••"
-                        value={passwordData.confirmPassword}
-                        onChange={(e) => setPasswordData({ ...passwordData, confirmPassword: e.target.value })}
-                        className="text-right pl-10"
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="absolute left-2 top-1/2 -translate-y-1/2 h-7 w-7"
-                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                      >
-                        {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                      </Button>
-                    </div>
-                  </div>
-                  <Button onClick={handleChangePassword} disabled={passwordLoading}>
-                    {passwordLoading ? (
-                      <Loader2 className="h-4 w-4 ml-2 animate-spin" />
-                    ) : null}
-                    تحديث كلمة المرور
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
+  const passwordField = (label: string, value: string, onChange: (v: string) => void, shown: boolean, toggle: () => void) => (
+    <div>
+      <Label className="mb-1.5 block font-semibold">{label}</Label>
+      <div className="relative">
+        <Input type={shown ? 'text' : 'password'} placeholder="••••••••" value={value}
+          onChange={(e) => onChange(e.target.value)} className={`${inputClass} pl-12 text-right`} />
+        <button type="button" onClick={toggle} aria-label={shown ? 'إخفاء' : 'إظهار'}
+          className="absolute left-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-[var(--ink-soft)] hover:bg-[var(--cream)]">
+          {shown ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+        </button>
       </div>
     </div>
+  );
+
+  return (
+    <BrandPage>
+      <div dir="rtl" className="mx-auto max-w-4xl px-4 pb-20 pt-6 sm:px-5 sm:pt-10">
+        {/* Profile header */}
+        <BrandCard className="p-6 sm:p-8">
+          <div className="flex flex-col items-center gap-5 text-center sm:flex-row sm:text-right">
+            <div className="grid h-24 w-24 shrink-0 place-items-center rounded-full bg-[var(--gold)] font-display text-3xl font-extrabold text-[var(--ink)] shadow-[0_6px_0_var(--gold-deep)]">
+              {initials}
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+                <h1 className="font-display text-3xl font-extrabold">{user?.prenom} {user?.nom}</h1>
+                <Pill tone={badge.tone}>{badge.label}</Pill>
+              </div>
+              <p dir="ltr" className="mt-1 text-[var(--ink-soft)] sm:text-right">{user?.email}</p>
+              <p className="mt-1 text-sm text-[var(--ink-soft)]">
+                عضو منذ: {user?.dateInscription ? new Date(user.dateInscription).toLocaleDateString('ar-MA') : '-'}
+              </p>
+            </div>
+          </div>
+        </BrandCard>
+
+        <Tabs defaultValue="info" dir="rtl" className="mt-6 w-full">
+          <TabsList className="mb-5 h-auto flex-wrap justify-start gap-1 rounded-full bg-white p-1 ring-1 ring-black/5">
+            <TabsTrigger value="info" className={tabClass}><UserRound className="ml-1.5 h-4 w-4" />المعلومات الشخصية</TabsTrigger>
+            <TabsTrigger value="security" className={tabClass}><Shield className="ml-1.5 h-4 w-4" />الأمان</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="info">
+            <BrandCard className="p-6 sm:p-7">
+              <div className="mb-5 flex items-center justify-between gap-3">
+                <h2 className="font-display text-2xl font-extrabold">المعلومات الشخصية</h2>
+                {isEditing ? (
+                  <PressButton size="sm" onClick={handleSave} disabled={loading}>
+                    {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                    حفظ
+                  </PressButton>
+                ) : (
+                  <PressButton tone="white" size="sm" onClick={() => setIsEditing(true)}>
+                    <Edit className="h-4 w-4" />
+                    تعديل
+                  </PressButton>
+                )}
+              </div>
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                <div>
+                  <Label htmlFor="firstName" className="mb-1.5 block font-semibold">الاسم</Label>
+                  <Input id="firstName" value={formData.firstName} disabled={!isEditing} className={inputClass}
+                    onChange={(e) => setFormData({ ...formData, firstName: e.target.value })} />
+                </div>
+                <div>
+                  <Label htmlFor="lastName" className="mb-1.5 block font-semibold">اللقب</Label>
+                  <Input id="lastName" value={formData.lastName} disabled={!isEditing} className={inputClass}
+                    onChange={(e) => setFormData({ ...formData, lastName: e.target.value })} />
+                </div>
+                <div>
+                  <Label htmlFor="email" className="mb-1.5 block font-semibold">البريد الإلكتروني</Label>
+                  <Input id="email" type="email" dir="ltr" autoCapitalize="none" autoCorrect="off" spellCheck={false}
+                    value={user?.email || ''} disabled className={`${inputClass} text-right`} />
+                  <p className="mt-1 text-xs text-[var(--ink-soft)]">لا يمكن تغيير البريد الإلكتروني</p>
+                </div>
+                <div>
+                  <Label htmlFor="phoneNumber" className="mb-1.5 block font-semibold">رقم الهاتف</Label>
+                  <Input id="phoneNumber" dir="ltr" value={formData.phoneNumber} disabled={!isEditing} className={`${inputClass} text-right`}
+                    onChange={(e) => setFormData({ ...formData, phoneNumber: e.target.value })} />
+                </div>
+              </div>
+            </BrandCard>
+          </TabsContent>
+
+          <TabsContent value="security">
+            <BrandCard className="p-6 sm:p-7">
+              <h2 className="mb-5 flex items-center gap-2 font-display text-2xl font-extrabold">
+                <Shield className="h-5 w-5 text-[var(--brand)]" />
+                تغيير كلمة المرور
+              </h2>
+              <div className="max-w-md space-y-4">
+                {passwordField('كلمة المرور الحالية', passwordData.currentPassword,
+                  v => setPasswordData({ ...passwordData, currentPassword: v }), showCurrentPassword, () => setShowCurrentPassword(!showCurrentPassword))}
+                {passwordField('كلمة المرور الجديدة', passwordData.newPassword,
+                  v => setPasswordData({ ...passwordData, newPassword: v }), showNewPassword, () => setShowNewPassword(!showNewPassword))}
+                {passwordField('تأكيد كلمة المرور', passwordData.confirmPassword,
+                  v => setPasswordData({ ...passwordData, confirmPassword: v }), showConfirmPassword, () => setShowConfirmPassword(!showConfirmPassword))}
+                <PressButton onClick={handleChangePassword} disabled={passwordLoading} className="w-full sm:w-auto">
+                  {passwordLoading && <Loader2 className="h-4 w-4 animate-spin" />}
+                  تحديث كلمة المرور
+                </PressButton>
+              </div>
+            </BrandCard>
+          </TabsContent>
+        </Tabs>
+
+        {/* Devices: its own page */}
+        <button type="button" onClick={() => navigate('/devices')}
+          className="mt-6 flex w-full items-center gap-4 rounded-[28px] bg-white p-5 text-right ring-1 ring-black/5 transition hover:ring-[var(--gold)]">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[var(--brand-soft)] text-[var(--brand)]"><Smartphone className="h-5 w-5" /></span>
+          <span className="flex-1">
+            <span className="block font-bold">الأجهزة</span>
+            <span className="block text-sm text-[var(--ink-soft)]">الأجهزة المتصلة بحسابك</span>
+          </span>
+          <ChevronLeft className="h-5 w-5 text-[var(--ink-soft)]" />
+        </button>
+      </div>
+    </BrandPage>
   );
 }

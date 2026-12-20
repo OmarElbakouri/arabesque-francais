@@ -15,6 +15,9 @@ import {
   Legend,
 } from 'chart.js';
 
+// Plan colours, as on the rest of the platform: free grey, Normal brand blue, VIP gold.
+const PLAN_COLORS = { FREE: '#8a97a8', NORMAL: '#4e6a88', VIP: '#f4b63f' };
+
 ChartJS.register(
   CategoryScale,
   LinearScale,
@@ -130,9 +133,9 @@ export default function AdminDashboard() {
       {
         data: [stats?.freeUsers || 0, stats?.normalUsers || 0, stats?.vipUsers || 0],
         backgroundColor: [
-          '#94A3B8', // Gray for FREE
-          '#3B82F6', // Blue for NORMAL
-          '#8B5CF6', // Purple for VIP
+          PLAN_COLORS.FREE,
+          PLAN_COLORS.NORMAL,
+          PLAN_COLORS.VIP,
         ],
       },
     ],
@@ -169,10 +172,7 @@ export default function AdminDashboard() {
               <div>
                 <p className="text-sm text-muted-foreground">Revenus Mensuels</p>
                 <p className="text-2xl font-bold text-secondary">{stats?.monthlyRevenue || 0} DH</p>
-                <p className="text-xs text-success mt-1 flex items-center gap-1">
-                  <TrendingUp className="w-3 h-3" />
-                  +12.5% vs mois dernier
-                </p>
+                <p className="text-xs text-muted-foreground mt-1">Paiements validés ce mois</p>
               </div>
               <DollarSign className="h-8 w-8 text-secondary/20" />
             </div>
@@ -186,7 +186,7 @@ export default function AdminDashboard() {
                 <p className="text-sm text-muted-foreground">Conversions NORMAL→VIP</p>
                 <p className="text-2xl font-bold text-success">{stats?.normalToVip || 0}</p>
                 <p className="text-xs text-muted-foreground mt-1">
-                  {stats?.conversionRate || 0}% taux ce mois
+                  {Math.round(stats?.conversionRate || 0)}% des abonnés payants sont VIP
                 </p>
               </div>
               <ArrowUpRight className="h-8 w-8 text-success/20" />
@@ -233,10 +233,7 @@ export default function AdminDashboard() {
               <div>
                 <p className="text-sm text-muted-foreground">Nouveaux ce mois</p>
                 <p className="text-2xl font-bold text-info">{stats?.newUsersThisMonth || 0}</p>
-                <p className="text-xs text-success mt-1 flex items-center gap-1">
-                  <TrendingUp className="w-3 h-3" />
-                  +8.3% vs mois dernier
-                </p>
+                <p className="text-xs text-muted-foreground mt-1">Inscriptions ce mois</p>
               </div>
               <UserPlus className="h-8 w-8 text-info/20" />
             </div>
@@ -325,21 +322,21 @@ export default function AdminDashboard() {
             <div className="mt-4 space-y-2">
               <div className="flex items-center justify-between text-sm">
                 <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full" style={{ backgroundColor: '#94A3B8' }}></div>
+                  <div className="w-3 h-3 rounded-full" style={{ backgroundColor: PLAN_COLORS.FREE }}></div>
                   <span className="text-muted-foreground">FREE</span>
                 </div>
                 <span className="font-bold">{stats?.freeUsers || 0}</span>
               </div>
               <div className="flex items-center justify-between text-sm">
                 <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full" style={{ backgroundColor: '#3B82F6' }}></div>
+                  <div className="w-3 h-3 rounded-full" style={{ backgroundColor: PLAN_COLORS.NORMAL }}></div>
                   <span className="text-muted-foreground">NORMAL</span>
                 </div>
                 <span className="font-bold">{stats?.normalUsers || 0}</span>
               </div>
               <div className="flex items-center justify-between text-sm">
                 <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full" style={{ backgroundColor: '#8B5CF6' }}></div>
+                  <div className="w-3 h-3 rounded-full" style={{ backgroundColor: PLAN_COLORS.VIP }}></div>
                   <span className="text-muted-foreground">VIP</span>
                 </div>
                 <span className="font-bold">{stats?.vipUsers || 0}</span>

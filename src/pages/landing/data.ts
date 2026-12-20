@@ -11,6 +11,7 @@ export interface LandingCourse {
   cover: string;
   chapters: number;
   levels?: string;
+  arabic?: boolean;      // lessons explained in Arabic (all English courses, and the French daily course)
   name: Record<Lang, string>;
 }
 
@@ -18,19 +19,33 @@ const cover = (key: string) => `/course-covers/${key}.jpg`;
 
 /** Presentation for the known courses. Ids and chapter counts come from the live catalogue; these are the fallback. */
 const KNOWN: LandingCourse[] = [
-  { key: 'english-daily-communication', id: 18, taught: 'en', cover: cover('english-daily-communication'), chapters: 40, levels: 'A1 → B1',
+  { key: 'english-daily-communication', id: 18, arabic: true, taught: 'en', cover: cover('english-daily-communication'), chapters: 40, levels: 'A1 → B1',
     name: { ar: 'التواصل اليومي بالإنجليزية', fr: 'Anglais du quotidien', en: 'English Daily Communication' } },
-  { key: 'english-grammar', id: 20, taught: 'en', cover: cover('english-grammar'), chapters: 55, levels: 'A1 → B1',
+  { key: 'english-grammar', id: 20, arabic: true, taught: 'en', cover: cover('english-grammar'), chapters: 55, levels: 'A1 → B1',
     name: { ar: 'قواعد الإنجليزية للمبتدئين', fr: 'Grammaire anglaise pour débutants', en: 'English Grammar for Beginners' } },
-  { key: 'english-professional-communication', id: 17, taught: 'en', cover: cover('english-professional-communication'), chapters: 20,
+  { key: 'english-professional-communication', id: 17, arabic: true, taught: 'en', cover: cover('english-professional-communication'), chapters: 20,
     name: { ar: 'التواصل المهني بالإنجليزية', fr: 'Anglais professionnel', en: 'English Professional Communication' } },
-  { key: 'communication-journaliere', id: 19, taught: 'fr', cover: cover('communication-journaliere'), chapters: 40, levels: 'A1 → B1',
+  { key: 'communication-journaliere', id: 19, arabic: true, taught: 'fr', cover: cover('communication-journaliere'), chapters: 40, levels: 'A1 → B1',
     name: { ar: 'التواصل اليومي بالفرنسية', fr: 'Communication journalière', en: 'Everyday French' } },
   { key: 'communication-professionnelle', id: 15, taught: 'fr', cover: cover('communication-professionnelle'), chapters: 20,
     name: { ar: 'التواصل المهني بالفرنسية', fr: 'Communication professionnelle', en: 'Professional French' } },
   { key: 'cours-francais', id: 1, taught: 'fr', cover: cover('cours-francais'), chapters: 61,
     name: { ar: 'دروس اللغة الفرنسية', fr: 'Cours de français', en: 'French Lessons' } },
 ];
+
+/** The landing's presentation of a course (names, levels, taught language), found by its cover path. */
+export function presentationFor(imageUrl: string | null | undefined): LandingCourse | undefined {
+  return imageUrl ? KNOWN.find(k => k.cover === imageUrl) : undefined;
+}
+
+/** Last course the student opened (/learn/:id), for the "continue" card on the courses page. */
+export const LAST_COURSE_KEY = 'bclt_last_course';
+export function rememberLastCourse(courseId: number) {
+  try { localStorage.setItem(LAST_COURSE_KEY, String(courseId)); } catch { /* private mode */ }
+}
+export function lastCourseId(): number | null {
+  try { const v = Number(localStorage.getItem(LAST_COURSE_KEY)); return Number.isFinite(v) && v > 0 ? v : null; } catch { return null; }
+}
 
 /** Placement quiz: language + goal → course key. */
 export const RECOMMEND: Record<Taught, Record<Goal, string>> = {

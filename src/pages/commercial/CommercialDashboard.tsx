@@ -479,7 +479,7 @@ const CommercialDashboard = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Revenus Totaux</p>
-                <p className="text-3xl font-bold text-success">DH {stats.totalRevenue || 0}</p>
+                <p className="text-3xl font-bold text-success">{stats.totalRevenue || 0} DH</p>
               </div>
               <DollarSign className="h-10 w-10 text-success/20" />
             </div>
@@ -521,15 +521,15 @@ const CommercialDashboard = () => {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Actions</TableHead>
-                  <TableHead>Date Paiement</TableHead>
-                  <TableHead>Référence</TableHead>
-                  <TableHead>Méthode Paiement</TableHead>
-                  <TableHead>Statut Paiement</TableHead>
-                  <TableHead>Montant</TableHead>
-                  <TableHead>Plan</TableHead>
-                  <TableHead>Email</TableHead>
                   <TableHead>Utilisateur</TableHead>
+                  <TableHead>Email</TableHead>
+                  <TableHead>Plan</TableHead>
+                  <TableHead>Montant</TableHead>
+                  <TableHead>Statut Paiement</TableHead>
+                  <TableHead>Méthode Paiement</TableHead>
+                  <TableHead>Référence</TableHead>
+                  <TableHead>Date Paiement</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -547,9 +547,6 @@ const CommercialDashboard = () => {
                     <TableCell colSpan={9} className="text-center py-8">
                       <div className="space-y-2">
                         <p className="text-muted-foreground">Aucun paiement trouvé</p>
-                        <p className="text-xs text-muted-foreground">
-                          Vérifiez la console du navigateur (F12) pour plus de détails
-                        </p>
                         <Button
                           variant="outline"
                           size="sm"
@@ -566,8 +563,41 @@ const CommercialDashboard = () => {
                 ) : (
                   payments.map((payment) => (
                     <TableRow key={payment.id || payment.paymentId}>
+                      <TableCell className="font-medium">
+                        {payment.userName}
+                        {payment.createdByAdmin && (
+                          <Badge variant="outline" className="ml-2 bg-blue-100 text-blue-700 border-blue-300">
+                            Créé par Admin
+                          </Badge>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-sm">{payment.userEmail}</TableCell>
                       <TableCell>
-                        <div className="flex gap-2">
+                        <Badge variant={payment.planName === 'VIP' ? 'secondary' : 'default'}>{payment.planName}</Badge>
+                      </TableCell>
+                      <TableCell className="font-medium whitespace-nowrap">{payment.amount} DH</TableCell>
+                      <TableCell>
+                        <Badge className={getStatusVariant(payment.status)}>
+                          {getStatusLabel(payment.status)}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline">{getMethodLabel(payment.paymentMethod)}</Badge>
+                      </TableCell>
+                      <TableCell className="font-mono text-sm">{payment.reference}</TableCell>
+                      <TableCell className="text-sm text-muted-foreground">
+                        {payment.paidAt
+                          ? new Date(payment.paidAt).toLocaleDateString('fr-FR', {
+                            day: '2-digit',
+                            month: '2-digit',
+                            year: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })
+                          : '-'}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex justify-end gap-2">
                           <Button
                             variant="outline"
                             size="sm"
@@ -585,39 +615,6 @@ const CommercialDashboard = () => {
                             <Trash2 className="h-4 w-4 text-red-500" />
                           </Button>
                         </div>
-                      </TableCell>
-                      <TableCell className="text-sm text-muted-foreground">
-                        {payment.paidAt
-                          ? new Date(payment.paidAt).toLocaleDateString('fr-FR', {
-                            day: '2-digit',
-                            month: '2-digit',
-                            year: 'numeric',
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })
-                          : '-'}
-                      </TableCell>
-                      <TableCell className="font-mono text-sm">{payment.reference}</TableCell>
-                      <TableCell>
-                        <Badge variant="outline">{getMethodLabel(payment.paymentMethod)}</Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Badge className={getStatusVariant(payment.status)}>
-                          {getStatusLabel(payment.status)}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="font-medium">DH {payment.amount}</TableCell>
-                      <TableCell>
-                        <Badge>{payment.planName}</Badge>
-                      </TableCell>
-                      <TableCell className="text-sm">{payment.userEmail}</TableCell>
-                      <TableCell className="font-medium">
-                        {payment.userName}
-                        {payment.createdByAdmin && (
-                          <Badge variant="outline" className="ml-2 bg-blue-100 text-blue-700 border-blue-300">
-                            Créé par Admin
-                          </Badge>
-                        )}
                       </TableCell>
                     </TableRow>
                   ))
@@ -661,8 +658,8 @@ const CommercialDashboard = () => {
                       </TableCell>
                       <TableCell>{user.email}</TableCell>
                       <TableCell>
-                        <Badge variant={user.planName === 'VIP' ? 'default' : 'secondary'}>
-                          {user.planName}
+                        <Badge variant={user.planName === 'VIP' ? 'secondary' : user.planName ? 'default' : 'outline'}>
+                          {user.planName || 'FREE'}
                         </Badge>
                       </TableCell>
                       <TableCell>
@@ -739,8 +736,8 @@ const CommercialDashboard = () => {
                       </TableCell>
                       <TableCell className="text-sm">{user.email}</TableCell>
                       <TableCell>
-                        <Badge variant={user.planName === 'VIP' ? 'default' : 'secondary'}>
-                          {user.planName}
+                        <Badge variant={user.planName === 'VIP' ? 'secondary' : user.planName ? 'default' : 'outline'}>
+                          {user.planName || 'FREE'}
                         </Badge>
                       </TableCell>
                       <TableCell>
@@ -841,7 +838,7 @@ const CommercialDashboard = () => {
             <div className="space-y-2">
               <label className="text-sm font-medium">Plan <span className="text-red-500">*</span></label>
               <select
-                className="w-full px-3 py-2 border rounded-md"
+                className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                 value={formData.planName}
                 onChange={(e) => setFormData({ ...formData, planName: e.target.value })}
                 required
@@ -857,8 +854,8 @@ const CommercialDashboard = () => {
                 type="number"
                 min="0"
                 step="0.01"
-                placeholder="350"
-                className="w-full px-3 py-2 border rounded-md"
+                placeholder="1000"
+                className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                 value={formData.amount}
                 onChange={(e) => setFormData({ ...formData, amount: parseFloat(e.target.value) })}
                 required
@@ -869,7 +866,7 @@ const CommercialDashboard = () => {
             <div className="space-y-2">
               <label className="text-sm font-medium">Méthode de paiement <span className="text-red-500">*</span></label>
               <select
-                className="w-full px-3 py-2 border rounded-md"
+                className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                 value={formData.paymentMethod}
                 onChange={(e) => setFormData({ ...formData, paymentMethod: e.target.value })}
                 required
@@ -885,7 +882,7 @@ const CommercialDashboard = () => {
               <label className="text-sm font-medium">Date de paiement <span className="text-red-500">*</span></label>
               <input
                 type="datetime-local"
-                className="w-full px-3 py-2 border rounded-md"
+                className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                 value={formData.paymentDate}
                 onChange={(e) => setFormData({ ...formData, paymentDate: e.target.value })}
                 required
@@ -895,7 +892,7 @@ const CommercialDashboard = () => {
             <div className="space-y-2">
               <label className="text-sm font-medium">Statut <span className="text-red-500">*</span></label>
               <select
-                className="w-full px-3 py-2 border rounded-md"
+                className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                 value={formData.status}
                 onChange={(e) => setFormData({ ...formData, status: e.target.value })}
                 required

@@ -1,5 +1,5 @@
 import { AllowanceStatus } from '@/components/AllowanceStatus';
-import { explanationDir, MixedText } from '@/lib/textDirection';
+import { explanationDir, MixedText, taughtLanguage } from '@/lib/textDirection';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
@@ -78,7 +78,7 @@ const questionTypeIcons: Record<QuestionType, React.ReactNode> = {
 };
 
 export default function VocalExercise({ chapterId, chapterTitle, thematicGroup = 1, language }: VocalExerciseProps) {
-    const speechLocale = language === 'en' ? 'en-US' : 'fr-FR';
+    const speechLocale = taughtLanguage(language) === 'en' ? 'en-US' : 'fr-FR';
     // Questions and answers are in the language learned (left-to-right); hints and tips follow the course.
     const explDir = explanationDir(language);
     // State
@@ -327,10 +327,10 @@ export default function VocalExercise({ chapterId, chapterTitle, thematicGroup =
     // Render idle state
     if (state === 'idle') {
         return (
-            <Card className="border-purple-500/20 bg-gradient-to-br from-purple-500/5 to-pink-500/5">
+            <Card className="rounded-3xl border-[var(--line)] bg-gradient-to-br from-[color-mix(in_srgb,var(--gold-soft)_60%,transparent)] to-white">
                 <CardHeader className="text-center">
-                    <div className="mx-auto mb-4 w-16 h-16 rounded-full bg-purple-500/10 flex items-center justify-center">
-                        <Mic className="w-8 h-8 text-purple-500" />
+                    <div className="mx-auto mb-4 w-16 h-16 rounded-full bg-[var(--gold-soft)] flex items-center justify-center">
+                        <Mic className="w-8 h-8 text-[var(--gold-deep)]" />
                     </div>
                     <CardTitle className="text-2xl">Exercice Par Vocale - {chapterTitle}</CardTitle>
                     <p className="text-muted-foreground mt-2">
@@ -391,19 +391,19 @@ export default function VocalExercise({ chapterId, chapterTitle, thematicGroup =
                         </h4>
                         <ol className="text-sm text-muted-foreground space-y-2">
                             <li className="flex items-start gap-2">
-                                <span className="bg-purple-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs shrink-0">1</span>
+                                <span className="bg-[var(--ink)] text-white rounded-full w-5 h-5 flex items-center justify-center text-xs shrink-0">1</span>
                                 <span>Lisez la question affichée</span>
                             </li>
                             <li className="flex items-start gap-2">
-                                <span className="bg-purple-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs shrink-0">2</span>
+                                <span className="bg-[var(--ink)] text-white rounded-full w-5 h-5 flex items-center justify-center text-xs shrink-0">2</span>
                                 <span>Cliquez sur le micro et répondez à voix haute</span>
                             </li>
                             <li className="flex items-start gap-2">
-                                <span className="bg-purple-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs shrink-0">3</span>
+                                <span className="bg-[var(--ink)] text-white rounded-full w-5 h-5 flex items-center justify-center text-xs shrink-0">3</span>
                                 <span>Validez votre réponse et passez à la suivante</span>
                             </li>
                             <li className="flex items-start gap-2">
-                                <span className="bg-purple-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs shrink-0">4</span>
+                                <span className="bg-[var(--ink)] text-white rounded-full w-5 h-5 flex items-center justify-center text-xs shrink-0">4</span>
                                 <span>À la fin, découvrez toutes les corrections</span>
                             </li>
                         </ol>
@@ -423,7 +423,7 @@ export default function VocalExercise({ chapterId, chapterTitle, thematicGroup =
                     <Button
                         onClick={handleStartQuiz}
                         size="lg"
-                        className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600"
+                        className="w-full btn-press rounded-2xl font-bold bg-[var(--gold)] text-[var(--ink)] [--lip:var(--gold-deep)] hover:bg-[var(--gold)] hover:brightness-105"
                         disabled={loadingAccess || !isVoiceSupported}
                     >
                         {loadingAccess ? (
@@ -453,7 +453,7 @@ export default function VocalExercise({ chapterId, chapterTitle, thematicGroup =
         return (
             <Card>
                 <CardContent className="flex flex-col items-center justify-center py-16">
-                    <Loader2 className="w-12 h-12 text-purple-500 animate-spin mb-4" />
+                    <Loader2 className="w-12 h-12 text-[var(--gold-deep)] animate-spin mb-4" />
                     <p className="text-lg font-medium">Génération des questions...</p>
                     <p className="text-sm text-muted-foreground mt-1">
                         L'IA prépare votre exercice personnalisé. Cela peut prendre jusqu'à une minute.
@@ -468,7 +468,7 @@ export default function VocalExercise({ chapterId, chapterTitle, thematicGroup =
         return (
             <Card>
                 <CardContent className="flex flex-col items-center justify-center py-16">
-                    <Loader2 className="w-12 h-12 text-purple-500 animate-spin mb-4" />
+                    <Loader2 className="w-12 h-12 text-[var(--gold-deep)] animate-spin mb-4" />
                     <p className="text-lg font-medium">Correction en cours...</p>
                     <p className="text-sm text-muted-foreground mt-1">
                         L'IA analyse vos {session?.questions?.length || 20} réponses
@@ -486,7 +486,7 @@ export default function VocalExercise({ chapterId, chapterTitle, thematicGroup =
         return (
             <Card>
                 <CardHeader className="text-center pb-2">
-                    <div className="mx-auto mb-4 w-20 h-20 rounded-full bg-purple-500/10 flex items-center justify-center">
+                    <div className="mx-auto mb-4 w-20 h-20 rounded-full bg-[var(--gold-soft)] flex items-center justify-center">
                         <Trophy className={`w-10 h-10 ${scoreColor}`} />
                     </div>
                     <CardTitle className="text-3xl">Exercice Terminé!</CardTitle>
@@ -604,7 +604,7 @@ export default function VocalExercise({ chapterId, chapterTitle, thematicGroup =
 
         return (
             <Card className="overflow-hidden">
-                <CardHeader className="pb-2 bg-gradient-to-r from-purple-500/10 to-pink-500/10">
+                <CardHeader className="pb-2 bg-[var(--cream)]">
                     <div className="flex items-center justify-between mb-2">
                         <Badge variant="outline" className="flex items-center gap-1">
                             {questionTypeIcons[currentQuestion.type]}
@@ -668,13 +668,13 @@ export default function VocalExercise({ chapterId, chapterTitle, thematicGroup =
                             )}
 
                             {/* Voice recording area */}
-                            <div className="bg-slate-100 dark:bg-slate-800 rounded-2xl p-6 text-center">
+                            <div className="bg-[var(--cream)] rounded-2xl p-6 text-center">
                                 {/* Mic button */}
                                 <motion.button
                                     onClick={handleMicClick}
                                     className={`w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-4 transition-all ${isListening
                                         ? 'bg-red-500 text-white animate-pulse shadow-lg shadow-red-500/50'
-                                        : 'bg-purple-500 text-white hover:bg-purple-600 shadow-lg shadow-purple-500/30'
+                                        : 'bg-[var(--gold)] text-[var(--ink)] hover:brightness-105 shadow-lg shadow-[color-mix(in_srgb,var(--gold)_30%,transparent)]'
                                         }`}
                                     whileTap={{ scale: 0.95 }}
                                 >
@@ -694,10 +694,10 @@ export default function VocalExercise({ chapterId, chapterTitle, thematicGroup =
                                     <motion.div
                                         initial={{ opacity: 0, y: 10 }}
                                         animate={{ opacity: 1, y: 0 }}
-                                        className="bg-white dark:bg-slate-700 rounded-lg p-4 mt-4 border border-slate-200 dark:border-slate-600"
+                                        className="bg-white rounded-2xl p-4 mt-4 border border-[var(--line)]"
                                     >
                                         <p className="text-sm text-muted-foreground mb-1">Votre réponse :</p>
-                                        <p className="text-lg font-medium text-purple-600 dark:text-purple-400">
+                                        <p className="text-lg font-medium text-[var(--brand)]">
                                             "{transcript}"
                                         </p>
                                     </motion.div>
@@ -731,7 +731,7 @@ export default function VocalExercise({ chapterId, chapterTitle, thematicGroup =
                             <Button
                                 onClick={handleValidateAnswer}
                                 disabled={!transcript.trim()}
-                                className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600"
+                                className="btn-press rounded-2xl font-bold bg-[var(--gold)] text-[var(--ink)] [--lip:var(--gold-deep)] hover:bg-[var(--gold)] hover:brightness-105"
                             >
                                 {isLastQuestion ? 'Terminer' : 'Valider'}
                                 <ArrowRight className="w-4 h-4 ml-2" />

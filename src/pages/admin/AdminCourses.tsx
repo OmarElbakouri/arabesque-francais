@@ -62,6 +62,7 @@ interface Course {
   durationHours?: number;
   totalStudents?: number;
   chaptersCount?: number;
+  totalChapters?: number; // what the server sends
   publishedAt?: string;
   createdAt?: string;
   updatedAt?: string;
@@ -575,7 +576,7 @@ export default function AdminCourses() {
                     <TableCell>
                       <div className="flex items-center gap-1">
                         <Layers className="h-4 w-4 text-gray-400" />
-                        {course.chaptersCount || 0}
+                        {course.totalChapters ?? course.chaptersCount ?? 0}
                       </div>
                     </TableCell>
                     <TableCell>

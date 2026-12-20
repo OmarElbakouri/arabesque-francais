@@ -318,14 +318,14 @@ export function Chatbot() {
         onClick={() => setIsOpen(!isOpen)}
         className={`fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition-all duration-300 ${isOpen
             ? 'bg-destructive hover:bg-destructive/90 rotate-90'
-            : 'bg-primary hover:bg-primary/90 animate-pulse hover:animate-none'
+            : 'bg-[var(--ink-surface,#1d2a3a)] hover:bg-[#26364a] ring-4 ring-[#f4b63f66]'
           }`}
         aria-label={isOpen ? 'Fermer le chat' : 'Ouvrir le chat'}
       >
         {isOpen ? (
           <X className="w-6 h-6 text-primary-foreground" />
         ) : (
-          <MessageCircle className="w-6 h-6 text-primary-foreground" />
+          <MessageCircle className="w-6 h-6 text-[var(--gold,#f4b63f)]" />
         )}
       </button>
 

@@ -1,0 +1,231 @@
+/*
+ * The BCLT brand look, shared by the landing pages (.landing) and the redesigned app pages (.brand, set on <body> by
+ * BrandPage / the navbar). Nothing here applies unless one of those classes is present, so admin, commercial and the
+ * pages not yet redesigned keep their old look.
+ */
+.landing, .brand {
+  --cream: #fff8ee;
+  --cream-deep: #fdeedb;
+  --ink: #1d2a3a;
+  --ink-soft: #55657a;
+  --brand: #4e6a88;      /* deeper take on the logo's blue-grey */
+  --brand-soft: #e5edf6;
+  --gold: #f4b63f;       /* logo gold */
+  --gold-deep: #d99a22;
+  --gold-soft: #fdecc8;
+  --coral: #f27a59;
+  --coral-soft: #fde2d9;
+  --mint: #33a77f;
+  --mint-soft: #d8f2e7;
+  --line: #ebe3d6;       /* warm hairline on cream */
+  --gold-ink: #8a5d0b;   /* text on the soft pastel pills */
+  --mint-ink: #1f7a5a;
+  --coral-ink: #b5452a;
+  --lip-white: #e6dccd;  /* lip under white press buttons */
+  background: var(--cream);
+  color: var(--ink);
+  font-family: 'IBM Plex Sans Arabic', 'Nunito', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* shadcn/ui components (Button, Card, Input, Tabs, Dialog...) read these HSL variables: remap them to the brand. */
+.brand {
+  --background: 35 100% 97%;
+  --foreground: 213 33% 17%;
+  --card: 0 0% 100%;
+  --card-foreground: 213 33% 17%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 213 33% 17%;
+  --primary: 211 27% 42%;
+  --primary-foreground: 0 0% 100%;
+  --primary-hover: 211 30% 35%;
+  --secondary: 39 89% 60%;
+  --secondary-foreground: 213 33% 17%;
+  --secondary-hover: 39 73% 49%;
+  --accent: 212 49% 93%;
+  --accent-foreground: 213 33% 17%;
+  --muted: 34 89% 93%;
+  --muted-foreground: 214 18% 41%;
+  --success: 159 53% 43%;
+  --warning: 39 89% 60%;
+  --destructive: 13 75% 55%;
+  --border: 37 34% 88%;
+  --input: 37 34% 88%;
+  --ring: 39 89% 60%;
+  --radius: 1rem;
+}
+
+.landing .font-display, .brand .font-display { font-family: 'Baloo Bhaijaan 2', 'Nunito', system-ui, sans-serif; }
+
+/* Friendly "pressable" buttons: a solid lip under the button that compresses on press. */
+.landing .btn-press, .brand .btn-press {
+  box-shadow: 0 4px 0 var(--lip, var(--gold-deep));
+  transition: transform .12s ease, box-shadow .12s ease, background-color .2s ease;
+}
+.landing .btn-press:hover, .brand .btn-press:hover { transform: translateY(-1px); box-shadow: 0 5px 0 var(--lip, var(--gold-deep)); }
+.landing .btn-press:active, .brand .btn-press:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--lip, var(--gold-deep)); }
+.landing .btn-press:disabled, .brand .btn-press:disabled { transform: none; box-shadow: 0 2px 0 var(--lip, var(--gold-deep)); opacity: .55; }
+
+.landing .blob, .brand .blob { position: absolute; border-radius: 9999px; filter: blur(60px); opacity: .55; pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .landing .btn-press, .brand .btn-press { transition: none; }
+}
+
+/* Progress bars (shadcn/Radix) inside the brand pages: cream track, mint fill, like the landing. */
+.brand [role="progressbar"] { background-color: var(--cream-deep); }
+.brand [role="progressbar"] > div { background-color: var(--mint); }
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * Dark theme ("warm ink"): body.brand.brand-dark, toggled by the navbar's sun/moon button (src/lib/theme.ts).
+ * The same tokens, re-valued: deep ink page, slightly lighter cards, cream text, the same gold and mint.
+ * ---------------------------------------------------------------------------------------------------------------- */
+.brand.brand-dark {
+  color-scheme: dark;
+  --cream: #141d28;
+  --cream-deep: #223043;
+  --ink: #f3ece1;
+  --ink-soft: #a3afbf;
+  --brand: #8fb0d3;
+  --brand-soft: #22344a;
+  --gold: #f4b63f;
+  --gold-deep: #c98a17;
+  --gold-soft: #3a3020;
+  --coral: #f48a6d;
+  --coral-soft: #3d2a26;
+  --mint: #45c095;
+  --mint-soft: #1a3a31;
+  --line: #2a394c;
+  --gold-ink: #f6cf7d;
+  --mint-ink: #7fdcb7;
+  --coral-ink: #f8ad97;
+  --lip-white: #0b121b;
+  --card-bg: #1c2836;
+  --ink-surface: #0c131c;
+
+  --background: 213 33% 12%;
+  --foreground: 37 52% 92%;
+  --card: 213 32% 16%;
+  --card-foreground: 37 52% 92%;
+  --popover: 213 32% 16%;
+  --popover-foreground: 37 52% 92%;
+  --primary: 211 41% 69%;
+  --primary-foreground: 213 33% 12%;
+  --primary-hover: 211 41% 62%;
+  --secondary: 39 89% 60%;
+  --secondary-foreground: 213 33% 17%;
+  --accent: 213 30% 22%;
+  --accent-foreground: 37 52% 92%;
+  --muted: 213 30% 20%;
+  --muted-foreground: 214 15% 69%;
+  --border: 213 28% 23%;
+  --input: 213 28% 23%;
+}
+
+/* White surfaces become ink cards; black hairlines become light ones. */
+.brand.brand-dark .bg-white { background-color: var(--card-bg); }
+.brand.brand-dark .bg-white\/70 { background-color: color-mix(in srgb, var(--card-bg) 70%, transparent); }
+.brand.brand-dark .ring-black\/5, .brand.brand-dark .ring-black\/10 { --tw-ring-color: rgb(255 255 255 / .08); }
+.brand.brand-dark .border-black\/5 { border-color: rgb(255 255 255 / .08); }
+.brand.brand-dark .bg-black\/5 { background-color: rgb(255 255 255 / .06); }
+.brand.brand-dark .to-white { --tw-gradient-to: var(--card-bg) var(--tw-gradient-to-position); }
+.brand.brand-dark .via-white { --tw-gradient-to: transparent var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-from), var(--card-bg) var(--tw-gradient-via-position), var(--tw-gradient-to); }
+
+/* "Ink" surfaces (VIP card, dark buttons, active pills) stay dark, a step deeper than the page. */
+.brand.brand-dark .bg-\[var\(--ink\)\] { background-color: var(--ink-surface); }
+/* Dark ink buttons on dark cards: a thin light edge so they still read as buttons */
+.brand.brand-dark .btn-press.bg-\[var\(--ink\)\] { outline: 1px solid rgba(255, 255, 255, .2); outline-offset: -1px; }
+.brand.brand-dark [role="tab"][data-state="active"] { background-color: var(--gold) !important; color: #1d2a3a !important; }
+
+/* Text on gold stays dark ink. */
+.brand.brand-dark .bg-\[var\(--gold\)\] { --ink: #1d2a3a; color: #1d2a3a; }
+
+/* Status tints used by the quiz/allowance boxes. */
+.brand.brand-dark .bg-green-50 { background-color: var(--mint-soft); }
+.brand.brand-dark .bg-red-50 { background-color: var(--coral-soft); }
+.brand.brand-dark .bg-yellow-50 { background-color: var(--gold-soft); }
+.brand.brand-dark .bg-blue-50 { background-color: var(--brand-soft); }
+.brand.brand-dark .border-green-200 { border-color: #2b5a4a; }
+.brand.brand-dark .border-red-200 { border-color: #6a3a30; }
+.brand.brand-dark .border-yellow-200 { border-color: #5c4a22; }
+.brand.brand-dark .border-blue-200 { border-color: #33506e; }
+.brand.brand-dark .text-green-600 { color: var(--mint-ink); }
+.brand.brand-dark .text-red-600 { color: var(--coral-ink); }
+.brand.brand-dark .text-yellow-600, .brand.brand-dark .text-orange-600 { color: var(--gold-ink); }
+.brand.brand-dark .text-blue-600 { color: var(--brand); }
+
+/* Course HTML content and descriptions (prose) read in cream. */
+.brand.brand-dark .prose { --tw-prose-body: var(--ink); --tw-prose-headings: var(--ink); --tw-prose-bold: var(--ink); --tw-prose-links: var(--brand); --tw-prose-bullets: var(--ink-soft); --tw-prose-counters: var(--ink-soft); }
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * Back-offices (admin + commercial): body.brand.brand-admin, set by BackOfficeShell.
+ * French, so left to right (index.css makes the whole site RTL for the Arabic student side). The pages use stock
+ * Tailwind status colours (green paid, red error, blue info, yellow pending, purple VIP); they are mapped here to the
+ * brand tones, so they match the platform and get a proper dark version, without editing every badge.
+ * ---------------------------------------------------------------------------------------------------------------- */
+html:has(body.brand-admin), body.brand-admin { direction: ltr; }
+.brand.brand-admin { font-size: 15px; }
+
+/* Neutrals */
+.brand.brand-admin .text-gray-900, .brand.brand-admin .text-gray-800 { color: var(--ink); }
+.brand.brand-admin .text-gray-700, .brand.brand-admin .text-gray-600, .brand.brand-admin .text-gray-500 { color: var(--ink-soft); }
+.brand.brand-admin .text-gray-400, .brand.brand-admin .text-gray-300 { color: color-mix(in srgb, var(--ink-soft) 70%, transparent); }
+.brand.brand-admin .bg-gray-50, .brand.brand-admin .bg-gray-100, .brand.brand-admin .hover\:bg-gray-100:hover { background-color: var(--cream); }
+.brand.brand-admin .bg-gray-200, .brand.brand-admin .hover\:bg-gray-200:hover { background-color: var(--cream-deep); }
+.brand.brand-admin .bg-gray-400, .brand.brand-admin .bg-gray-500, .brand.brand-admin .bg-gray-600 { background-color: var(--ink-soft); }
+.brand.brand-admin .bg-gray-500\/10 { background-color: color-mix(in srgb, var(--ink-soft) 12%, transparent); }
+.brand.brand-admin .border-gray-500\/20 { border-color: color-mix(in srgb, var(--ink-soft) 25%, transparent); }
+
+/* Green → mint */
+.brand.brand-admin .text-green-500, .brand.brand-admin .text-green-600, .brand.brand-admin .text-green-700,
+.brand.brand-admin .text-emerald-600 { color: var(--mint-ink); }
+.brand.brand-admin .bg-green-50, .brand.brand-admin .bg-green-100 { background-color: var(--mint-soft); }
+.brand.brand-admin .bg-green-500, .brand.brand-admin .bg-green-600 { background-color: var(--mint); }
+.brand.brand-admin .bg-green-500\/10 { background-color: var(--mint-soft); }
+.brand.brand-admin .border-green-200, .brand.brand-admin .border-green-500\/20 { border-color: color-mix(in srgb, var(--mint) 35%, transparent); }
+
+/* Red → coral */
+.brand.brand-admin .text-red-500, .brand.brand-admin .text-red-600, .brand.brand-admin .hover\:text-red-700:hover { color: var(--coral-ink); }
+.brand.brand-admin .bg-red-50, .brand.brand-admin .bg-red-100, .brand.brand-admin .bg-red-500\/10 { background-color: var(--coral-soft); }
+.brand.brand-admin .bg-red-500, .brand.brand-admin .bg-red-600 { background-color: var(--coral); }
+.brand.brand-admin .hover\:bg-red-700:hover { background-color: var(--coral-ink); }
+.brand.brand-admin .border-red-500\/20 { border-color: color-mix(in srgb, var(--coral) 35%, transparent); }
+
+/* Blue, indigo, cyan → brand blue */
+.brand.brand-admin .text-blue-500, .brand.brand-admin .text-blue-600, .brand.brand-admin .text-blue-700, .brand.brand-admin .text-blue-800,
+.brand.brand-admin .hover\:text-blue-700:hover, .brand.brand-admin .hover\:text-blue-800:hover,
+.brand.brand-admin .text-indigo-400, .brand.brand-admin .text-indigo-600, .brand.brand-admin .text-cyan-600 { color: var(--brand); }
+.brand.brand-admin .bg-blue-50, .brand.brand-admin .bg-blue-100, .brand.brand-admin .bg-blue-500\/10, .brand.brand-admin .hover\:bg-blue-50:hover,
+.brand.brand-admin .bg-indigo-100, .brand.brand-admin .bg-indigo-900 { background-color: var(--brand-soft); }
+.brand.brand-admin .bg-blue-500, .brand.brand-admin .bg-blue-600 { background-color: var(--brand); color: #fff; }
+.brand.brand-admin.brand-dark .bg-blue-500, .brand.brand-admin.brand-dark .bg-blue-600 { color: #141d28; }
+.brand.brand-admin .border-blue-300, .brand.brand-admin .border-blue-500\/20 { border-color: color-mix(in srgb, var(--brand) 35%, transparent); }
+.brand.brand-admin .ring-blue-400, .brand.brand-admin .ring-blue-500 { --tw-ring-color: var(--gold); }
+
+/* Yellow, amber, orange → gold */
+.brand.brand-admin .text-yellow-500, .brand.brand-admin .text-yellow-600, .brand.brand-admin .text-orange-500,
+.brand.brand-admin .text-orange-600, .brand.brand-admin .text-orange-700 { color: var(--gold-ink); }
+.brand.brand-admin .bg-yellow-50, .brand.brand-admin .bg-yellow-100, .brand.brand-admin .bg-yellow-500\/10,
+.brand.brand-admin .bg-orange-100 { background-color: var(--gold-soft); }
+.brand.brand-admin .bg-yellow-500, .brand.brand-admin .bg-orange-500 { background-color: var(--gold); color: #1d2a3a; }
+.brand.brand-admin .border-yellow-500\/20, .brand.brand-admin .border-orange-200 { border-color: color-mix(in srgb, var(--gold) 40%, transparent); }
+
+/* Purple = VIP everywhere in the back-office → gold, like the VIP plan on the student side */
+.brand.brand-admin .text-purple-600 { color: var(--gold-ink); }
+.brand.brand-admin .text-purple-600\/20 { color: color-mix(in srgb, var(--gold) 30%, transparent); }
+.brand.brand-admin .text-blue-600\/20 { color: color-mix(in srgb, var(--brand) 25%, transparent); }
+.brand.brand-admin .bg-purple-100, .brand.brand-admin .bg-purple-500\/10 { background-color: var(--gold-soft); }
+.brand.brand-admin .bg-purple-500, .brand.brand-admin .bg-purple-600 { background-color: var(--gold); color: #1d2a3a; }
+.brand.brand-admin .border-purple-500\/20 { border-color: color-mix(in srgb, var(--gold) 40%, transparent); }
+
+/* Tables: header row on cream, rows with warm hairlines */
+.brand.brand-admin thead tr { background-color: color-mix(in srgb, var(--cream) 70%, transparent); }
+.brand.brand-admin th { color: var(--ink-soft); font-weight: 600; font-size: .8rem; }
+.brand.brand-admin tbody tr:hover { background-color: color-mix(in srgb, var(--cream) 60%, transparent); }
+/* Status badges in tables stay on one line */
+.brand.brand-admin td .rounded-full.border, .brand.brand-admin td .rounded-full.inline-flex { white-space: nowrap; }
+/* Gold text (shadcn "secondary") is too pale on white for figures: the deeper gold ink, as on the soft pills */
+.brand.brand-admin .text-secondary { color: var(--gold-ink); }
+.brand.brand-admin .text-warning { color: var(--gold-ink); }
+/* Native date pickers: light icon on the dark fields */
+.brand.brand-dark input::-webkit-calendar-picker-indicator { filter: invert(.85); }

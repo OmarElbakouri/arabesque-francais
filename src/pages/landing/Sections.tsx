@@ -20,18 +20,19 @@ const SectionTitle = ({ children, sub }: { children: string; sub?: string }) => 
 export function CoursesSection({ t, lang, courses }: { t: Copy['courses']; lang: Lang; courses: LandingCourse[] }) {
   const [filter, setFilter] = useState<'all' | Taught>('all');
   const shown = courses.filter(c => filter === 'all' || c.taught === filter);
+  const mixed = new Set(courses.map(c => c.taught)).size > 1;   // one-language landings need no filter
   return (
     <section id="courses" className="scroll-mt-20 py-20">
       <div className="mx-auto max-w-6xl px-5">
         <SectionTitle>{t.title}</SectionTitle>
-        <div role="radiogroup" className="mt-8 flex justify-center gap-2">
+        {mixed && <div role="radiogroup" className="mt-8 flex justify-center gap-2">
           {(['all', 'en', 'fr'] as const).map(f => (
             <button key={f} role="radio" aria-checked={filter === f} onClick={() => { setFilter(f); track('course_filter', { filter: f }); }}
               className={`rounded-full px-4 py-2 text-sm font-bold transition ${filter === f ? 'bg-[var(--ink)] text-white' : 'bg-white text-[var(--ink-soft)] ring-1 ring-black/5 hover:text-[var(--ink)]'}`}>
               {f === 'en' && '🇬🇧 '}{f === 'fr' && '🇫🇷 '}{t.filters[f]}
             </button>
           ))}
-        </div>
+        </div>}
         {/* A swipeable rail on phones, a grid from tablets up. */}
         <div className="-mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3">
           {shown.map((c, i) => (

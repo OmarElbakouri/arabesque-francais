@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react';
 import { FileText, Download, Lock } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+import { Link } from 'react-router-dom';
+import { BrandPage, PageHeader, Pill, PressButton, pressClass } from '@/components/brand/brand';
 import { useToast } from '@/hooks/use-toast';
 import { useAuthStore } from '@/stores/authStore';
 import { documentService, DocumentDTO } from '@/services/documentService';
@@ -85,91 +84,74 @@ export default function Documents() {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center min-h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-      </div>
+      <BrandPage>
+        <div dir="rtl" className="mx-auto grid max-w-6xl grid-cols-1 gap-5 px-4 pt-10 sm:px-5 md:grid-cols-2 lg:grid-cols-3">
+          {[1, 2, 3].map(i => (
+            <div key={i} className="h-80 animate-pulse rounded-[28px] bg-white ring-1 ring-black/5" />
+          ))}
+        </div>
+      </BrandPage>
     );
   }
 
   return (
-    <div className="container mx-auto px-4 py-8" dir="rtl">
-      <h1 className="text-3xl font-bold mb-8 text-primary">المستندات</h1>
-      
-      {documents.length === 0 ? (
-        <div className="text-center text-gray-500 py-12">
-          <FileText className="mx-auto h-12 w-12 mb-4 opacity-50" />
-          <p>لا توجد مستندات متاحة حالياً.</p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {documents.map((doc) => {
-            const locked = isLocked(doc);
-            return (
-              <Card key={doc.id} className={`flex flex-col h-full hover:shadow-lg transition-shadow duration-300 overflow-hidden ${locked ? 'opacity-90' : ''}`}>
-                {/* Image Section */}
-                <div className="relative h-48 w-full bg-gray-100 flex items-center justify-center overflow-hidden">
-                  {doc.imageUrl ? (
-                    <SecureImage 
-                      src={doc.imageUrl} 
-                      alt={doc.title} 
-                      className={`object-cover w-full h-full transition-transform duration-300 ${locked ? '' : 'hover:scale-105'}`}
-                    />
-                  ) : (
-                    <FileText className="h-16 w-16 text-gray-400" />
-                  )}
-                  
-                  {locked && (
-                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center z-10 backdrop-blur-[2px]">
-                      <Lock className="h-12 w-12 text-white drop-shadow-lg" />
-                    </div>
-                  )}
+    <BrandPage>
+      <div dir="rtl" className="mx-auto max-w-6xl px-4 pb-20 pt-6 sm:px-5 sm:pt-10">
+        <PageHeader title="المستندات" sub="ملفات لمرافقة دروسك، جاهزة للتحميل." className="mb-8" />
 
-                  <Badge className="absolute top-2 right-2 z-20" variant="secondary">
-                    {doc.category}
-                  </Badge>
-                </div>
-
-                <CardHeader>
-                  <CardTitle className="text-xl font-bold line-clamp-1">{doc.title}</CardTitle>
-                </CardHeader>
-                
-                <CardContent className="flex-grow">
-                  <p className="text-muted-foreground line-clamp-3 text-sm">
-                    {doc.description}
-                  </p>
-                  {doc.fileSize && (
-                    <p className="text-xs text-gray-400 mt-2">
-                      الحجم: {doc.fileSize}
-                    </p>
-                  )}
-                </CardContent>
-
-                <CardFooter className="pt-4 border-t">
-                  {locked ? (
-                    <Button className="w-full gap-2" variant="secondary" disabled>
-                      <Lock className="h-4 w-4" />
-                      متاح للمشتركين فقط
-                    </Button>
-                  ) : (
-                    <Button 
-                      className="w-full gap-2" 
-                      onClick={() => handleDownload(doc)}
-                      disabled={downloadingId === doc.id}
-                    >
-                      {downloadingId === doc.id ? (
-                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+        {documents.length === 0 ? (
+          <div className="rounded-[28px] bg-white py-16 text-center ring-1 ring-black/5">
+            <div className="mx-auto mb-4 grid h-20 w-20 place-items-center rounded-full bg-[var(--cream)]">
+              <FileText className="h-10 w-10 text-[var(--ink-soft)]" />
+            </div>
+            <p className="text-[var(--ink-soft)]">لا توجد مستندات متاحة حالياً.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {documents.map((doc) => {
+              const locked = isLocked(doc);
+              return (
+                <article key={doc.id} className="group flex h-full flex-col overflow-hidden rounded-[28px] bg-white ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-24px_rgba(29,42,58,.35)]">
+                  <div className="relative flex h-48 w-full items-center justify-center overflow-hidden bg-[var(--cream-deep)]">
+                    {doc.imageUrl ? (
+                      <SecureImage src={doc.imageUrl} alt={doc.title}
+                        className={`h-full w-full object-cover transition-transform duration-300 ${locked ? '' : 'group-hover:scale-105'}`} />
+                    ) : (
+                      <FileText className="h-16 w-16 text-[var(--ink-soft)]" />
+                    )}
+                    {locked && (
+                      <div className="absolute inset-0 z-10 flex items-center justify-center bg-[color-mix(in_srgb,var(--ink)_45%,transparent)] backdrop-blur-[2px]">
+                        <span className="grid h-14 w-14 place-items-center rounded-full bg-[var(--gold)] text-[var(--ink)]"><Lock className="h-6 w-6" /></span>
+                      </div>
+                    )}
+                    {doc.category && <Pill tone="plain" className="absolute right-3 top-3 z-20"><bdi>{doc.category}</bdi></Pill>}
+                  </div>
+                  <div className="flex flex-1 flex-col p-5">
+                    <h2 dir="auto" className="line-clamp-1 font-display text-xl font-extrabold">{doc.title}</h2>
+                    {doc.description && <p dir="auto" className="mt-1 line-clamp-3 text-sm text-[var(--ink-soft)]">{doc.description}</p>}
+                    {doc.fileSize && <p className="mt-2 text-xs text-[var(--ink-soft)]">الحجم: <bdi>{doc.fileSize}</bdi></p>}
+                    <div className="mt-auto pt-5">
+                      {locked ? (
+                        <Link to="/premium-plans" className={`${pressClass('ink', 'md')} w-full`}>
+                          <Lock className="h-4 w-4" />
+                          متاح للمشتركين فقط
+                        </Link>
                       ) : (
-                        <Download className="h-4 w-4 ml-2" />
+                        <PressButton className="w-full" onClick={() => handleDownload(doc)} disabled={downloadingId === doc.id}>
+                          {downloadingId === doc.id
+                            ? <span className="h-4 w-4 animate-spin rounded-full border-b-2 border-[var(--ink)]" />
+                            : <Download className="h-4 w-4" />}
+                          {downloadingId === doc.id ? 'جاري التحميل...' : 'تحميل'}
+                        </PressButton>
                       )}
-                      {downloadingId === doc.id ? 'جاري التحميل...' : 'تحميل'}
-                    </Button>
-                  )}
-                </CardFooter>
-              </Card>
-            );
-          })}
-        </div>
-      )}
-    </div>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </BrandPage>
   );
 }

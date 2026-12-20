@@ -1,92 +1,47 @@
-import { HelpCircle } from 'lucide-react';
+import { HelpCircle, MessageCircle } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { BrandPage, PageHeader, pressClass } from '@/components/brand/brand';
+import { COPY } from '@/pages/landing/copy';
+
+const WHATSAPP = '212657507364';
+
+// Facts only: the landing's FAQ, plus what the plans page and the platform really offer.
+const faqs: { q: string; a: string }[] = [
+  ...COPY.ar.faq.items,
+  { q: 'كيف أدفع الاشتراك؟', a: 'دفعة واحدة: 1000 درهم للعادي أو 1500 درهم لـ VIP، بتحويل بنكي أو بالتواصل معنا عبر واتساب. تجد التفاصيل في صفحة الاشتراكات بعد تسجيل الدخول.' },
+  { q: 'هل تنتهي صلاحية الأرصدة؟', a: 'لا. جلسات الأستاذ أنس ومجموعات التمارين التي في رصيدك لا تنتهي صلاحيتها.' },
+  { q: 'هل هناك حصص مباشرة؟', a: 'نعم، حصص مباشرة مع الأستاذ عبر Zoom أو Google Meet تجدها في صفحة «البث المباشر». بعض الحصص مخصّصة لاشتراك العادي أو VIP.' },
+  { q: 'كيف أتواصل معكم؟', a: 'عبر واتساب، وسنجيبك في أقرب وقت.' },
+];
 
 export default function FAQ() {
-  const faqs = [
-    {
-      question: 'كيف يمكنني البدء في تعلم اللغة الفرنسية؟',
-      answer: 'يمكنك البدء بإنشاء حساب مجاني والتسجيل في الدورات المجانية المتاحة. ننصح بالبدء بدورة المستوى A1 للمبتدئين.',
-    },
-    {
-      question: 'ما الفرق بين الحساب المجاني والمدفوع؟',
-      answer: 'الحساب المجاني يمنحك الوصول إلى الدورات الأساسية، بينما الحساب المدفوع (Premium/VIP) يوفر الوصول إلى جميع الدورات، المحتوى الحصري، والدعم المباشر من المعلمين.',
-    },
-    {
-      question: 'هل الشهادات معتمدة؟',
-      answer: 'نعم، جميع الشهادات التي نصدرها معتمدة ومعترف بها. يمكنك إضافتها إلى سيرتك الذاتية أو ملفك الشخصي على LinkedIn.',
-    },
-    {
-      question: 'كم من الوقت يستغرق إكمال دورة؟',
-      answer: 'يعتمد ذلك على وتيرة تعلمك الشخصية. في المتوسط، تستغرق كل دورة من 20 إلى 40 ساعة من التعلم النشط.',
-    },
-    {
-      question: 'هل يمكنني الوصول إلى الدورات من الهاتف المحمول؟',
-      answer: 'نعم، المنصة متوافقة تماماً مع جميع الأجهزة بما في ذلك الهواتف الذكية والأجهزة اللوحية.',
-    },
-    {
-      question: 'ماذا لو لم أكن راضياً عن الدورة؟',
-      answer: 'نقدم ضمان استرداد الأموال خلال 14 يوماً من الشراء إذا لم تكن راضياً عن الدورة.',
-    },
-    {
-      question: 'هل هناك دعم فني متاح؟',
-      answer: 'نعم، فريق الدعم الفني متاح على مدار الساعة للإجابة على جميع استفساراتك عبر البريد الإلكتروني أو الدردشة المباشرة.',
-    },
-    {
-      question: 'كيف أتواصل مع المعلمين؟',
-      answer: 'يمكنك التواصل مع المعلمين من خلال نظام الرسائل الداخلي أو في قسم التعليقات في كل درس.',
-    },
-  ];
-
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <div className="bg-gradient-hero py-16 mb-12">
-        <div className="container mx-auto px-4 text-center">
-          <HelpCircle className="h-16 w-16 text-white mx-auto mb-4" />
-          <h1 className="text-4xl font-bold text-white mb-4">الأسئلة الشائعة</h1>
-          <p className="text-white/90 max-w-2xl mx-auto">
-            إجابات على الأسئلة الأكثر شيوعاً حول منصتنا
-          </p>
+    <BrandPage>
+      <div dir="rtl" className="mx-auto max-w-3xl px-4 pb-20 pt-6 sm:px-5 sm:pt-12">
+        <div className="mb-8 flex items-center gap-4">
+          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[var(--gold)] text-[var(--ink)] shadow-[0_5px_0_var(--gold-deep)]">
+            <HelpCircle className="h-7 w-7" />
+          </span>
+          <PageHeader title="الأسئلة الشائعة" sub="أجوبة قصيرة عن الدورات والأستاذ أنس والاشتراكات." />
+        </div>
+
+        <Accordion type="single" collapsible className="space-y-3">
+          {faqs.map((faq, index) => (
+            <AccordionItem key={faq.q} value={`item-${index}`}
+              className="rounded-[24px] border-0 bg-white px-5 ring-1 ring-black/5 data-[state=open]:ring-[var(--gold)]">
+              <AccordionTrigger className="text-right text-[17px] font-bold hover:no-underline">{faq.q}</AccordionTrigger>
+              <AccordionContent className="text-[15px] leading-relaxed text-[var(--ink-soft)]">{faq.a}</AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+
+        <div className="mt-8 flex flex-col items-center gap-3 rounded-[28px] bg-[var(--mint-soft)] p-6 text-center">
+          <p className="font-bold text-[var(--mint-ink)]">لم تجد جوابك؟</p>
+          <a href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noopener noreferrer" className={pressClass('mint')}>
+            <MessageCircle className="h-4 w-4" /> تواصل معنا عبر واتساب
+          </a>
         </div>
       </div>
-
-      <div className="container mx-auto px-4 pb-12">
-        <Card className="max-w-4xl mx-auto shadow-custom-lg">
-          <CardHeader>
-            <CardTitle>أسئلة وأجوبة</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Accordion type="single" collapsible className="w-full">
-              {faqs.map((faq, index) => (
-                <AccordionItem key={index} value={`item-${index}`}>
-                  <AccordionTrigger className="text-right hover:text-primary">
-                    {faq.question}
-                  </AccordionTrigger>
-                  <AccordionContent className="text-muted-foreground">
-                    {faq.answer}
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
-          </CardContent>
-        </Card>
-
-        {/* Still Have Questions */}
-        <Card className="max-w-4xl mx-auto mt-8 bg-gradient-hero text-white">
-          <CardContent className="pt-6 text-center">
-            <h3 className="text-2xl font-bold mb-2">لا تزال لديك أسئلة؟</h3>
-            <p className="mb-6 text-white/90">
-              لا تتردد في التواصل معنا عبر البريد الإلكتروني
-            </p>
-            <a href="mailto:contact@bclt.ma" className="inline-block">
-              <button className="btn-hero-outline">
-                contact@bclt.ma
-              </button>
-            </a>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
+    </BrandPage>
   );
 }

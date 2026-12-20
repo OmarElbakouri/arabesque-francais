@@ -220,7 +220,7 @@ export default function ChapterQuiz({ chapterId, chapterTitle, thematicGroup = 1
   // Render idle state
   if (state === 'idle') {
     return (
-      <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-secondary/5">
+      <Card className="rounded-3xl border-[var(--line)] bg-gradient-to-br from-[color-mix(in_srgb,var(--brand-soft)_60%,transparent)] to-white">
         <CardHeader className="text-center">
           <div className="mx-auto mb-4 w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
             <Brain className="w-8 h-8 text-primary" />
@@ -296,7 +296,7 @@ export default function ChapterQuiz({ chapterId, chapterTitle, thematicGroup = 1
           <Button 
             onClick={handleStartQuiz} 
             size="lg" 
-            className="w-full"
+            className="w-full btn-press rounded-2xl font-bold bg-[var(--gold)] text-[var(--ink)] [--lip:var(--gold-deep)] hover:bg-[var(--gold)] hover:brightness-105"
             disabled={loadingAccess}
           >
             {loadingAccess ? (

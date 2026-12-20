@@ -194,3 +194,83 @@ export const COPY = {
 };
 
 export type Copy = (typeof COPY)['ar'];
+
+/** Which landing: /english (English courses only) or /french (French courses only). */
+export type Track = 'en' | 'fr';
+
+type Override = { title: string; hero: Partial<Copy['hero']>; final: Partial<Copy['final']> };
+
+/** The lines that name both languages, rewritten for one language. Everything else is shared. */
+const EN_ONLY = {
+  ar: {
+    title: 'BCLT Academy · تكلّم الإنجليزية بثقة',
+    hero: { badge: 'أستاذ ذكي يتكلّم معك بالإنجليزية', title1: 'تكلّم الإنجليزية', title2: 'بثقة، والشرح بالعربية' },
+    final: { sub: 'دقيقة واحدة لتجد دورة الإنجليزية المناسبة لك.' },
+  },
+  fr: {
+    title: 'BCLT Academy · Parlez anglais avec confiance',
+    hero: { badge: 'Un professeur IA qui vous parle anglais', title1: 'Parlez anglais', title2: 'avec confiance, expliqué en arabe' },
+    final: { sub: 'Une minute pour trouver votre cours d’anglais.' },
+  },
+  en: {
+    title: 'BCLT Academy · Speak English with confidence',
+    hero: { badge: 'An AI teacher that speaks English with you', title1: 'Speak English', title2: 'with confidence, explained in Arabic' },
+    final: { sub: 'One minute to find your English course.' },
+  },
+} satisfies Record<Lang, Override>;
+
+const FR_ONLY = {
+  ar: {
+    title: 'BCLT Academy · تكلّم الفرنسية بثقة',
+    hero: { badge: 'أستاذ ذكي يتكلّم معك بالفرنسية', title1: 'تكلّم الفرنسية', title2: 'بثقة، والشرح بالعربية' },
+    final: { sub: 'دقيقة واحدة لتجد دورة الفرنسية المناسبة لك.' },
+  },
+  fr: {
+    title: 'BCLT Academy · Parlez français avec confiance',
+    hero: { badge: 'Un professeur IA qui vous parle français', title1: 'Parlez français', title2: 'avec confiance, expliqué en arabe' },
+    final: { sub: 'Une minute pour trouver votre cours de français.' },
+  },
+  en: {
+    title: 'BCLT Academy · Speak French with confidence',
+    hero: { badge: 'An AI teacher that speaks French with you', title1: 'Speak French', title2: 'with confidence, explained in Arabic' },
+    final: { sub: 'One minute to find your French course.' },
+  },
+} satisfies Record<Lang, Override>;
+
+export const PAGE_TITLES: Record<Lang, string> = {
+  ar: 'BCLT Academy · تكلّم الإنجليزية والفرنسية بثقة',
+  fr: 'BCLT Academy · Parlez anglais et français avec confiance',
+  en: 'BCLT Academy · Speak English and French with confidence',
+};
+
+/** The landing's copy for one language. */
+export function copyFor(lang: Lang, track: Track): { t: Copy; title: string } {
+  const base = COPY[lang];
+  const o = (track === 'en' ? EN_ONLY : FR_ONLY)[lang];
+  return { t: { ...base, hero: { ...base.hero, ...o.hero }, final: { ...base.final, ...o.final } }, title: o.title };
+}
+
+/** The language chooser at "/". */
+export const CHOOSER = {
+  ar: {
+    title: 'أيّ لغة تريد أن تتعلّم؟',
+    en: { name: 'الإنجليزية', line: 'تكلّم الإنجليزية بثقة، من الصفر.' },
+    fr: { name: 'الفرنسية', line: 'تكلّم الفرنسية بثقة، من الصفر.' },
+    cta: 'ابدأ',
+    last: 'اختيارك السابق',
+  },
+  fr: {
+    title: 'Quelle langue voulez-vous apprendre ?',
+    en: { name: 'Anglais', line: 'Parlez anglais avec confiance, en partant de zéro.' },
+    fr: { name: 'Français', line: 'Parlez français avec confiance, en partant de zéro.' },
+    cta: 'Commencer',
+    last: 'Votre dernier choix',
+  },
+  en: {
+    title: 'Which language do you want to learn?',
+    en: { name: 'English', line: 'Speak English with confidence, from zero.' },
+    fr: { name: 'French', line: 'Speak French with confidence, from zero.' },
+    cta: 'Start',
+    last: 'Your last choice',
+  },
+} satisfies Record<Lang, unknown>;

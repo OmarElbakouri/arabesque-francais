@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { Navbar } from "./components/Navbar";
 import Landing from "./pages/landing/Landing";
+import LanguageChooser from "./pages/landing/LanguageChooser";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { CommercialRoute } from "./components/CommercialRoute";
 
@@ -67,8 +68,10 @@ const App = () => (
         <Suspense fallback={null}><Chatbot /></Suspense>
         <Suspense fallback={<PageFallback />}>
         <Routes>
-          {/* Subject Selection - Entry Point */}
-          <Route path="/" element={<Landing />} />
+          {/* Entry point: pick English or French, then that language's landing */}
+          <Route path="/" element={<LanguageChooser />} />
+          <Route path="/english" element={<Landing key="en" track="en" />} />
+          <Route path="/french" element={<Landing key="fr" track="fr" />} />
 
           {/* Public routes with Navbar */}
           <Route path="/home" element={<Navigate to="/" replace />} />
@@ -88,7 +91,7 @@ const App = () => (
           <Route path="/devices" element={<ProtectedRoute><Navbar /><DevicesPage /></ProtectedRoute>} />
           <Route path="/blog" element={<><Navbar /><Blog /></>} />
           <Route path="/faq" element={<><Navbar /><FAQ /></>} />
-          <Route path="/premium-plans" element={<ProtectedRoute><PremiumPlans /></ProtectedRoute>} />
+          <Route path="/premium-plans" element={<ProtectedRoute><Navbar /><PremiumPlans /></ProtectedRoute>} />
 
           {/* Admin routes with separate layout */}
           <Route path="/admin" element={<ErrorBoundary><AdminLayout /></ErrorBoundary>}>

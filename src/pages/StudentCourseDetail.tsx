@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
-import { ChapterTitle, MixedText, dirOf } from '@/lib/textDirection';
+import { ChapterTitle, MixedText, dirOf, explainsInArabic as explainsInArabicLang } from '@/lib/textDirection';
 import { useParams, useNavigate, Link } from 'react-router-dom';
+import { rememberLastCourse } from '@/pages/landing/data';
 import {
   Play,
   Lock,
@@ -15,31 +16,22 @@ import {
   Headphones,
   Circle,
   Crown,
-  Heart,
-  Send,
   Sparkles,
   Trophy,
-  Zap,
-  Star,
-  GraduationCap,
   Pause,
   Mic,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { PressButton, Pill, pressClass } from '@/components/brand/brand';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Progress } from '@/components/ui/progress';
-import { Badge } from '@/components/ui/badge';
 import {
   courseService,
   StudentCourseDTO,
   StudentChapterDTO,
 } from '@/services/courseService';
 import { useToast } from '@/hooks/use-toast';
+import { ExplanationSwitch } from '@/components/brand/ExplanationSwitch';
 import { useAuthStore } from '@/stores/authStore';
 import { useCourseContextStore } from '@/stores/courseContextStore';
-import logo from '@/assets/logo.jpg';
-import professor from '@/assets/professor.jpg';
 import { StudentLessonDTO } from '@/services/courseService';
 import HLSVideoPlayer from '@/components/HLSVideoPlayer';
 import ChapterQuiz from '@/components/ChapterQuiz';
@@ -68,8 +60,18 @@ export default function StudentCourseDetail() {
   const setCourseContext = useCourseContextStore((s) => s.setCourseContext);
   const clearCourseContext = useCourseContextStore((s) => s.clearCourseContext);
 
+  // Keep ?chapter=<id> in the address in step with the open chapter, so a reload or a shared link reopens it.
+  useEffect(() => {
+    if (!selectedChapter) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('chapter') === String(selectedChapter.id)) return;
+    url.searchParams.set('chapter', String(selectedChapter.id));
+    window.history.replaceState(window.history.state, '', url);
+  }, [selectedChapter?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     if (courseId) {
+      rememberLastCourse(Number(courseId));
       loadCourse(Number(courseId));
     }
     return () => clearCourseContext();
@@ -133,7 +135,9 @@ export default function StudentCourseDetail() {
             }
           }
         } else {
-          const firstUnlocked = data.chapters.find(c => !c.locked);
+          // ?chapter=<id> (from the course page) opens that chapter if it is unlocked; otherwise the first unlocked one.
+          const wanted = Number(new URLSearchParams(window.location.search).get('chapter'));
+          const firstUnlocked = data.chapters.find(c => c.id === wanted && !c.locked) ?? data.chapters.find(c => !c.locked);
           if (firstUnlocked) {
             setSelectedChapter(firstUnlocked);
             if (firstUnlocked.lessons && firstUnlocked.lessons.length > 0) {
@@ -381,33 +385,28 @@ export default function StudentCourseDetail() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center">
+      <div className="min-h-[calc(100vh-64px)] bg-[var(--cream)] flex items-center justify-center px-4">
         <div className="text-center">
           {loadingTimedOut ? (
             <>
-              <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-slate-700 flex items-center justify-center">
-                <Play className="w-10 h-10 text-slate-400" />
+              <div className="w-20 h-20 mx-auto mb-6 rounded-3xl bg-[var(--cream-deep)] flex items-center justify-center">
+                <Play className="w-9 h-9 text-[var(--ink-soft)]" />
               </div>
-              <p className="text-white/70 font-medium text-lg mb-2">Le chargement prend plus de temps que prévu</p>
-              <p className="text-white/40 text-sm mb-6">Le serveur est peut-être en cours de démarrage</p>
-              <Button
-                onClick={() => loadCourse(Number(courseId))}
-                className="rounded-xl"
-              >
-                Réessayer
-              </Button>
+              <p className="font-display text-xl font-bold text-[var(--ink)] mb-1">Le chargement prend plus de temps que prévu</p>
+              <p className="text-[var(--ink-soft)] text-sm mb-6">Le serveur est peut-être en cours de démarrage</p>
+              <PressButton onClick={() => loadCourse(Number(courseId))}>Réessayer</PressButton>
             </>
           ) : (
             <>
-              <div className="relative w-24 h-24 mx-auto mb-6">
-                <div className="w-24 h-24 border-4 border-primary/20 rounded-full" />
-                <div className="w-24 h-24 border-4 border-primary border-t-transparent rounded-full animate-spin absolute top-0 left-0" />
+              <div className="relative w-20 h-20 mx-auto mb-6">
+                <div className="w-20 h-20 border-4 border-[var(--gold-soft)] rounded-full" />
+                <div className="w-20 h-20 border-4 border-[var(--gold)] border-t-transparent rounded-full animate-spin absolute top-0 left-0" />
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <Play className="w-10 h-10 text-primary animate-pulse" />
+                  <Play className="w-8 h-8 text-[var(--gold-deep)]" />
                 </div>
               </div>
-              <p className="text-white/70 font-medium text-lg">Chargement du cours...</p>
-              <p className="text-white/40 text-sm mt-2">Préparation de votre expérience d'apprentissage</p>
+              <p className="font-display text-xl font-bold text-[var(--ink)]">Chargement du cours...</p>
+              <p className="text-[var(--ink-soft)] text-sm mt-1">Préparation de votre expérience d'apprentissage</p>
             </>
           )}
         </div>
@@ -417,16 +416,16 @@ export default function StudentCourseDetail() {
 
   if (!course) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center">
+      <div className="min-h-[calc(100vh-64px)] bg-[var(--cream)] flex items-center justify-center px-4">
         <div className="text-center">
-          <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-slate-700 flex items-center justify-center">
-            <BookOpen className="h-12 w-12 text-slate-500" />
+          <div className="w-20 h-20 mx-auto mb-6 rounded-3xl bg-[var(--cream-deep)] flex items-center justify-center">
+            <BookOpen className="h-10 w-10 text-[var(--ink-soft)]" />
           </div>
-          <h2 className="text-2xl font-bold text-white mb-4">Cours introuvable</h2>
-          <Button onClick={() => navigate('/courses')} className="rounded-xl">
-            <ArrowRight className="ml-2 h-4 w-4" />
+          <h2 className="font-display text-2xl font-bold text-[var(--ink)] mb-5">Cours introuvable</h2>
+          <PressButton tone="white" onClick={() => navigate('/courses')}>
             Retour aux cours
-          </Button>
+            <ArrowRight className="h-4 w-4" />
+          </PressButton>
         </div>
       </div>
     );
@@ -441,7 +440,7 @@ export default function StudentCourseDetail() {
 
   // Chapters without a video but with an AI voice tutor open on a "start with the tutor" call to action.
   // Labels are in Arabic for courses explained in Arabic ("en", "fr-ar"), in French otherwise.
-  const explainsInArabic = course.language === 'en' || course.language === 'fr-ar';
+  const explainsInArabic = explainsInArabicLang(course.language);
   const tutorCta = (chapter: StudentChapterDTO) => {
     const learn = chapter.writtenQuiz === false;
     if (explainsInArabic) {
@@ -468,256 +467,83 @@ export default function StudentCourseDetail() {
   const completedChapters = (course.chapters || []).filter(c => c.completed).length;
   const totalChapters = (course.chapters || []).length;
   const progressPercent = totalChapters > 0 ? (completedChapters / totalChapters) * 100 : 0;
+  const hasLocked = (course.chapters || []).some(c => c.locked);
+  const courseHasTutor = (course.chapters || []).some(c => c.hasVoiceTutor);
+  const totalHours = getTotalDuration();
+
+  const tabClass =
+    'rounded-full px-4 py-2 text-sm font-bold text-[var(--ink-soft)] transition-colors hover:text-[var(--ink)] data-[state=active]:bg-[var(--ink)] data-[state=active]:text-white data-[state=active]:shadow-none';
+  const resourceRow =
+    'flex items-center gap-4 p-4 rounded-2xl bg-[var(--cream)] border border-[var(--line)] hover:border-[var(--gold)] hover:bg-white transition-colors group';
 
   return (
-    <div dir="ltr" className="min-h-screen bg-slate-900">
-      {/* Header */}
-      <header className="bg-slate-900/90 backdrop-blur-xl border-b border-slate-700/50 sticky top-0 z-50">
-        <div className="container mx-auto px-4 py-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <img src={logo} alt="BCLT" className="h-10 w-auto rounded-lg" />
-              <div className="hidden md:block">
-                <h1 className="font-bold text-white text-lg truncate max-w-md">{course.name}</h1>
-                <div className="flex items-center gap-3 text-sm text-slate-400">
-                  <span className="flex items-center gap-1">
-                    <BookOpen className="w-3 h-3" />
-                    {totalChapters} chapitres
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <Clock className="w-3 h-3" />
-                    {getTotalDuration()}h
-                  </span>
-                </div>
-              </div>
+    <div dir="ltr" className="min-h-[calc(100vh-64px)] bg-[var(--cream)] text-[var(--ink)]">
+      {/* Course bar */}
+      <div className="border-b border-[var(--line)] bg-white/70">
+        <div className="mx-auto max-w-[1400px] px-4 py-3 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="font-display font-bold text-lg leading-tight truncate"><bdi>{course.name}</bdi></h1>
+            <div className="mt-0.5 flex items-center gap-3 text-xs text-[var(--ink-soft)]">
+              <span className="flex items-center gap-1"><BookOpen className="w-3 h-3" />{totalChapters} chapitres</span>
+              {totalHours > 0 && <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{totalHours}h</span>}
             </div>
-
-            {/* Progress Indicator */}
-            <div className="flex items-center gap-4">
-              <div className="hidden sm:flex items-center gap-3 bg-slate-800/50 rounded-full px-4 py-2">
-                <div>
-                  <p className="text-xs text-slate-400">Progression</p>
-                  <p className="text-sm font-bold text-white">{Math.round(progressPercent)}%</p>
-                </div>
-                <div className="w-24 h-2 bg-slate-700 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-500"
-                    style={{ width: `${progressPercent}%` }}
-                  />
-                </div>
-              </div>
-
-              {/* Premium Button */}
-              {(course.chapters || []).some(c => c.locked) && (
-                <Link to="/premium-plans">
-                  <Button
-                    size="sm"
-                    className="rounded-xl bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-400 hover:to-orange-400 text-white border-0"
-                  >
-                    <Crown className="ml-2 h-4 w-4" />
-                    Premium
-                  </Button>
-                </Link>
-              )}
-
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => navigate('/courses')}
-                className="rounded-xl border-slate-600 text-slate-300 hover:text-white hover:bg-slate-700"
-              >
-                <ArrowRight className="ml-2 h-4 w-4" />
-                Retour
-              </Button>
-            </div>
+            {(course.explanation === 'ar' || course.explanation === 'fr') && (
+              <ExplanationSwitch compact courseId={course.id} value={course.explanation}
+                onChanged={() => loadCourse(course.id, true)} className="mt-2 md:hidden" />
+            )}
           </div>
-        </div>
-      </header>
-
-      <div className="flex flex-col lg:flex-row min-h-[calc(100vh-68px)]">
-        {/* Right Sidebar - Chapters List */}
-        <div className="w-full lg:w-96 bg-slate-900/50 backdrop-blur-sm border-l border-slate-700/50 overflow-y-auto lg:h-[calc(100vh-68px)] order-2 lg:order-2">
-          {/* Stats Banner */}
-          <div className="p-4 bg-gradient-to-r from-primary/20 to-secondary/20 border-b border-slate-700/50">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
-                  <Trophy className="w-6 h-6 text-white" />
-                </div>
-                <div>
-                  <p className="text-sm text-slate-400">Votre progression</p>
-                  <p className="text-xl font-bold text-white">{completedChapters}/{totalChapters}</p>
-                </div>
-              </div>
-              <div className="text-right">
-                <p className="text-2xl font-black text-transparent bg-gradient-to-r from-secondary to-yellow-400 bg-clip-text">
-                  {Math.round(progressPercent)}%
-                </p>
-              </div>
-            </div>
-            <Progress value={progressPercent} className="h-2 mt-3" />
-          </div>
-
-          {/* Chapters List */}
-          <div className="p-2">
-            {(course.chapters || []).map((chapter, chapterIndex) => (
-              <div key={chapter.id} className="mb-2">
-                <div
-                  onClick={() => handleChapterClick(chapter)}
-                  className={`group relative overflow-hidden rounded-2xl transition-all duration-300 cursor-pointer ${chapter.locked
-                    ? 'opacity-60'
-                    : selectedChapter?.id === chapter.id
-                      ? 'ring-2 ring-primary shadow-lg shadow-primary/20'
-                      : 'hover:bg-slate-800/50'
-                    }`}
-                >
-                  {/* Active indicator */}
-                  {selectedChapter?.id === chapter.id && !chapter.locked && (
-                    <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-primary to-secondary rounded-r-full" />
-                  )}
-
-                  <div className={`p-4 ${selectedChapter?.id === chapter.id ? 'bg-gradient-to-r from-primary/10 to-transparent' : ''}`}>
-                    <div className="flex items-center gap-4">
-                      {/* Status Icon */}
-                      <div className={`flex-shrink-0 w-12 h-12 rounded-xl flex items-center justify-center transition-all ${chapter.locked
-                        ? 'bg-slate-700/50'
-                        : chapter.completed
-                          ? 'bg-gradient-to-br from-emerald-500 to-teal-500 shadow-lg shadow-emerald-500/30'
-                          : selectedChapter?.id === chapter.id
-                            ? 'bg-gradient-to-br from-primary to-secondary shadow-lg shadow-primary/30'
-                            : 'bg-slate-700/50 group-hover:bg-slate-600/50'
-                        }`}>
-                        {chapter.locked ? (
-                          <Lock className="h-5 w-5 text-slate-400" />
-                        ) : chapter.completed ? (
-                          <CheckCircle className="h-6 w-6 text-white" />
-                        ) : selectedChapter?.id === chapter.id ? (
-                          <Pause className="h-5 w-5 text-white" />
-                        ) : (
-                          <Play className="h-5 w-5 text-slate-300" />
-                        )}
-                      </div>
-
-                      {/* Chapter info */}
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="text-xs font-medium text-slate-500">Chapitre {chapterIndex + 1}</span>
-                          {chapter.completed && (
-                            <Badge className="bg-emerald-500/20 text-emerald-400 border-0 text-[10px] px-2 py-0">
-                              Terminé
-                            </Badge>
-                          )}
-                        </div>
-                        <h3 className={`font-semibold text-sm min-w-0 ${selectedChapter?.id === chapter.id ? 'text-white' : 'text-slate-200'
-                          }`}>
-                          <ChapterTitle title={chapter.title} truncate />
-                        </h3>
-                        {chapter.duration && (
-                          <p className="text-xs text-slate-500 mt-1 flex items-center gap-1">
-                            <Clock className="w-3 h-3" />
-                            {chapter.duration} min
-                          </p>
-                        )}
-                      </div>
-
-                      {/* Media indicators */}
-                      <div className="flex flex-col gap-1 flex-shrink-0">
-                        {chapter.videoUrl && (
-                          <div className="w-6 h-6 rounded bg-blue-500/20 flex items-center justify-center">
-                            <Video className="h-3 w-3 text-blue-400" />
-                          </div>
-                        )}
-                        {chapter.pdfUrl && (
-                          <div className="w-6 h-6 rounded bg-red-500/20 flex items-center justify-center">
-                            <FileText className="h-3 w-3 text-red-400" />
-                          </div>
-                        )}
-                        {chapter.audioUrl && (
-                          <div className="w-6 h-6 rounded bg-purple-500/20 flex items-center justify-center">
-                            <Headphones className="h-3 w-3 text-purple-400" />
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Premium upgrade */}
-          {(course.chapters || []).some(c => c.locked) && (
-            <div className="p-4 border-t border-slate-700/50">
-              <Link to="/premium-plans" className="block">
-                <div className="p-4 bg-gradient-to-br from-yellow-500/10 to-orange-500/10 border border-yellow-500/20 rounded-2xl hover:border-yellow-500/40 hover:from-yellow-500/20 hover:to-orange-500/20 transition-all cursor-pointer">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-500 to-orange-500 flex items-center justify-center">
-                      <Crown className="h-5 w-5 text-white" />
-                    </div>
-                    <div>
-                      <p className="font-bold text-yellow-200">Contenu Premium</p>
-                      <p className="text-xs text-yellow-300/60">Débloquez tous les chapitres</p>
-                    </div>
-                  </div>
-                </div>
-              </Link>
-            </div>
+          {(course.explanation === 'ar' || course.explanation === 'fr') && (
+            <ExplanationSwitch compact courseId={course.id} value={course.explanation}
+              onChanged={() => loadCourse(course.id, true)} className="hidden md:inline-flex" />
           )}
-
-          {/* Your Professor Card */}
-          <div className="p-4 border-t border-slate-700/50">
-            <div className="p-4 bg-gradient-to-br from-primary/10 to-secondary/10 border border-primary/20 rounded-2xl">
-              <div className="flex items-center gap-3">
-                <div className="relative">
-                  <div className="absolute -inset-1 bg-gradient-to-br from-primary to-secondary rounded-full opacity-50 animate-spin" style={{ animationDuration: '10s' }} />
-                  <div className="relative w-14 h-14 rounded-full overflow-hidden border-2 border-primary/50">
-                    <img
-                      src={professor}
-                      alt="Votre Formateur"
-                      className="w-full h-full object-cover object-top"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <p className="font-bold text-white text-sm">Votre Formateur</p>
-                  <p className="text-xs text-slate-400">Expert Certifié • +10 ans</p>
-                  <div className="flex items-center gap-1 mt-1">
-                    {[1, 2, 3, 4, 5].map((star) => (
-                      <Star key={star} className="w-3 h-3 text-yellow-500 fill-yellow-500" />
-                    ))}
-                  </div>
-                </div>
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <div className="hidden sm:flex items-center gap-3 rounded-full bg-[var(--cream)] border border-[var(--line)] px-4 py-1.5">
+              <div className="leading-tight">
+                <p className="text-[11px] text-[var(--ink-soft)]">Progression</p>
+                <p className="text-sm font-bold">{Math.round(progressPercent)}%</p>
+              </div>
+              <div className="w-24 h-2 rounded-full bg-[var(--cream-deep)] overflow-hidden">
+                <div className="h-full rounded-full bg-[var(--mint)] transition-all duration-500" style={{ width: `${progressPercent}%` }} />
               </div>
             </div>
+            {hasLocked && (
+              <Link to="/premium-plans" className={pressClass('gold', 'sm')}>
+                <Crown className="h-4 w-4" />
+                Premium
+              </Link>
+            )}
+            <button type="button" onClick={() => navigate('/courses')} className={pressClass('white', 'sm')}>
+              Retour
+              <ArrowRight className="h-4 w-4" />
+            </button>
           </div>
         </div>
+      </div>
 
+      <div className="mx-auto max-w-[1400px] flex flex-col lg:flex-row gap-6 px-4 py-6">
         {/* Main Content - Video & Details */}
-        <div className="flex-1 overflow-y-auto lg:h-[calc(100vh-68px)] order-1 lg:order-1">
+        <div className="flex-1 min-w-0 order-1">
           {selectedChapter ? (
-            <div className="p-4 lg:p-8">
+            <div>
               {/* Chapter Header */}
-              <div className="mb-6">
-                <div className="flex items-center gap-3 mb-2">
-                  <Badge className="bg-primary/20 text-primary border-0">
+              <div className="mb-5">
+                <div className="flex items-center gap-2 mb-2">
+                  <Pill tone="gold">
                     Chapitre {(course.chapters || []).findIndex(c => c.id === selectedChapter.id) + 1}
-                  </Badge>
+                  </Pill>
                   {selectedChapter.completed && (
-                    <Badge className="bg-emerald-500/20 text-emerald-400 border-0">
-                      <CheckCircle className="w-3 h-3 ml-1" />
-                      Terminé
-                    </Badge>
+                    <Pill tone="mint"><CheckCircle className="w-3 h-3" />Terminé</Pill>
                   )}
                 </div>
-                <h1 className="text-3xl font-black text-white mb-2">
-                  <ChapterTitle title={selectedChapter.title} subClassName="text-base font-medium text-slate-400 mt-1" />
-                </h1>
-                {/* Show current lesson title if a lesson is selected */}
-                {selectedLesson && (
-                  <p className="text-lg text-secondary font-semibold mb-1">{selectedLesson.title}</p>
+                <h2 className="font-display text-2xl md:text-3xl font-bold leading-tight mb-1">
+                  <ChapterTitle title={selectedChapter.title} subClassName="text-base font-medium text-[var(--ink-soft)] mt-1" />
+                </h2>
+                {/* The lesson title only adds something when the chapter has several lessons */}
+                {selectedLesson && (selectedChapter.lessons?.length ?? 0) > 1 && (
+                  <p dir="auto" className="text-lg text-[var(--brand)] font-semibold mb-1">{selectedLesson.title}</p>
                 )}
-                {selectedChapter.duration && (
-                  <p className="text-slate-400 flex items-center gap-2">
+                {!!selectedChapter.duration && (
+                  <p className="text-[var(--ink-soft)] text-sm flex items-center gap-2">
                     <Clock className="w-4 h-4" />
                     {selectedChapter.duration} minutes
                   </p>
@@ -726,16 +552,16 @@ export default function StudentCourseDetail() {
 
               {/* Lesson Selector - if chapter has multiple lessons */}
               {selectedChapter.lessons && selectedChapter.lessons.length > 1 && (
-                <div className="mb-6 p-4 bg-slate-800/50 rounded-2xl border border-slate-700/50">
-                  <p className="text-sm text-slate-400 mb-3 font-medium">Leçons du chapitre :</p>
+                <div className="mb-5 p-4 rounded-3xl bg-white border border-[var(--line)]">
+                  <p className="text-sm text-[var(--ink-soft)] mb-3 font-semibold">Leçons du chapitre :</p>
                   <div className="flex flex-wrap gap-2">
                     {selectedChapter.lessons.map((lesson, index) => (
                       <button
                         key={lesson.id}
                         onClick={() => handleLessonClick(lesson)}
-                        className={`px-4 py-2 rounded-xl text-sm font-medium transition-all duration-300 ${selectedLesson?.id === lesson.id
-                          ? 'bg-gradient-to-r from-primary to-secondary text-white shadow-lg'
-                          : 'bg-slate-700/50 text-slate-300 hover:bg-slate-600/50'
+                        className={`px-4 py-2 rounded-full text-sm font-bold transition-colors ${selectedLesson?.id === lesson.id
+                          ? 'bg-[var(--ink)] text-white'
+                          : 'bg-[var(--cream)] text-[var(--ink-soft)] border border-[var(--line)] hover:text-[var(--ink)]'
                           }`}
                       >
                         <span className="flex items-center gap-2">
@@ -748,12 +574,9 @@ export default function StudentCourseDetail() {
                 </div>
               )}
 
-              {/* Video Player - Use getCurrentVideoUrl() */}
+              {/* Video Player - stays on a dark panel */}
               {getCurrentVideoUrl() && (
-                <div className="relative rounded-3xl overflow-hidden bg-black mb-6 shadow-2xl shadow-black/50">
-                  {/* Glow effect */}
-                  <div className="absolute -inset-1 bg-gradient-to-r from-primary/50 to-secondary/50 rounded-3xl blur-xl opacity-30" />
-
+                <div className="relative rounded-[28px] overflow-hidden bg-[var(--ink)] mb-5 shadow-[0_24px_60px_-30px_rgba(29,42,58,0.6)]">
                   <div className="relative aspect-video w-full">
                     {getVideoType(getCurrentVideoUrl()!) === 'bunny-stream' ? (
                       <iframe
@@ -806,41 +629,36 @@ export default function StudentCourseDetail() {
                 </div>
               )}
 
-              {/* No video: representative illustration for video-less courses,
-                  otherwise the neutral placeholder */}
+              {/* No video: tutor call to action, illustration for video-less courses, or a neutral placeholder */}
               {!getCurrentVideoUrl() && (
                 selectedChapter.hasVoiceTutor && !selectedChapter.locked && isLastLesson() ? (
                   (() => {
                     const cta = tutorCta(selectedChapter);
                     return (
-                      <div className="relative rounded-3xl overflow-hidden mb-6 shadow-2xl shadow-black/50 border border-purple-500/30 bg-gradient-to-br from-slate-800 via-slate-900 to-purple-950/60">
-                        <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-purple-500/20 blur-3xl" />
-                        <div className="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-primary/20 blur-3xl" />
-                        <div dir={cta.dir} className="relative aspect-video w-full flex flex-col items-center justify-center text-center px-6">
+                      <div className="relative rounded-[28px] overflow-hidden mb-5 border border-[var(--line)] bg-gradient-to-br from-[var(--gold-soft)] via-white to-[var(--brand-soft)]">
+                        <div className="blob absolute -top-20 -right-16 w-64 h-64 rounded-full bg-[color-mix(in_srgb,var(--gold)_25%,transparent)]" />
+                        <div className="blob absolute -bottom-24 -left-16 w-64 h-64 rounded-full bg-[color-mix(in_srgb,var(--brand)_15%,transparent)]" />
+                        <div dir={cta.dir} className="relative min-h-[260px] sm:aspect-video w-full flex flex-col items-center justify-center text-center px-6 py-10">
                           <button
                             type="button"
                             onClick={startWithTutor}
                             aria-label={cta.title}
-                            className="group relative mb-5 w-24 h-24 rounded-full bg-gradient-to-br from-purple-500 to-primary flex items-center justify-center shadow-lg shadow-purple-500/40 transition-transform hover:scale-105 focus:outline-none focus-visible:ring-4 focus-visible:ring-purple-400/50"
+                            className="btn-press group relative mb-5 w-24 h-24 rounded-full bg-[var(--gold)] text-[var(--ink)] flex items-center justify-center focus:outline-none focus-visible:ring-4 focus-visible:ring-[color-mix(in_srgb,var(--gold)_40%,transparent)]"
                           >
-                            <span className="absolute inset-0 rounded-full bg-purple-500/40 animate-ping opacity-40" />
-                            <Mic className="relative h-10 w-10 text-white" />
+                            <span className="absolute inset-0 rounded-full bg-[color-mix(in_srgb,var(--gold)_50%,transparent)] animate-ping opacity-40" />
+                            <Mic className="relative h-10 w-10" />
                           </button>
-                          <h3 className="text-xl md:text-2xl font-bold text-white mb-2">{cta.title}</h3>
-                          <p className="text-slate-300 mb-5 max-w-md">{cta.subtitle}</p>
-                          <Button
-                            onClick={startWithTutor}
-                            className="rounded-xl px-8 bg-gradient-to-r from-purple-500 to-primary hover:from-purple-400 hover:to-primary/90 text-white border-0 shadow-lg shadow-purple-500/30"
-                          >
+                          <h3 className="font-display text-xl md:text-2xl font-bold mb-1">{cta.title}</h3>
+                          <p className="text-[var(--ink-soft)] mb-5 max-w-md">{cta.subtitle}</p>
+                          <PressButton tone="ink" onClick={startWithTutor} className="px-8">
                             {cta.button}
-                          </Button>
+                          </PressButton>
                         </div>
                       </div>
                     );
                   })()
                 ) : courseHasNoVideos ? (
-                  <div className="relative rounded-3xl overflow-hidden mb-6 shadow-2xl shadow-black/50 border border-slate-700/50">
-                    <div className="absolute -inset-1 bg-gradient-to-r from-primary/40 to-secondary/40 rounded-3xl blur-xl opacity-30" />
+                  <div className="relative rounded-[28px] overflow-hidden mb-5 border border-[var(--line)]">
                     <img
                       src={communicationProImage}
                       alt={`Illustration — ${selectedChapter.title}`}
@@ -849,236 +667,183 @@ export default function StudentCourseDetail() {
                     />
                   </div>
                 ) : (
-                  <div className="aspect-video w-full rounded-3xl bg-slate-800/50 mb-6 flex items-center justify-center border border-slate-700/50">
-                    <div className="text-center">
-                      <div className="w-20 h-20 mx-auto mb-4 rounded-2xl bg-slate-700/50 flex items-center justify-center">
-                        <Video className="h-10 w-10 text-slate-500" />
+                  <div className="aspect-video w-full rounded-[28px] bg-white mb-5 flex items-center justify-center border border-[var(--line)]">
+                    <div className="text-center px-4">
+                      <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[var(--cream-deep)] flex items-center justify-center">
+                        <Video className="h-8 w-8 text-[var(--ink-soft)]" />
                       </div>
-                      <p className="text-slate-400 font-medium">Aucune vidéo pour ce contenu</p>
-                      <p className="text-slate-500 text-sm mt-1">Consultez les ressources ci-dessous</p>
+                      <p className="font-semibold">Aucune vidéo pour ce contenu</p>
+                      <p className="text-[var(--ink-soft)] text-sm mt-1">Consultez les ressources ci-dessous</p>
                     </div>
                   </div>
                 )
               )}
 
               {/* Navigation Buttons */}
-              <div className="flex justify-between items-center mb-6">
-                <Button
-                  variant="outline"
+              <div className="grid grid-cols-2 gap-3 mb-6 sm:flex sm:justify-between sm:items-center">
+                <button
+                  type="button"
                   onClick={() => navigateToChapter('next')}
                   disabled={!canNavigate('next')}
-                  className="rounded-xl border-slate-600 text-slate-300 hover:text-white hover:bg-slate-700 disabled:opacity-30"
+                  className={`${pressClass('white', 'sm')} whitespace-nowrap px-3 text-[13px] sm:text-sm disabled:opacity-40 disabled:cursor-not-allowed`}
                 >
-                  <ArrowRight className="ml-2 h-4 w-4" />
+                  <ArrowRight className="h-4 w-4" />
                   Chapitre suivant
-                </Button>
+                </button>
 
                 {/* Marquer comme lu - shown only on last lesson or single-content chapters */}
                 {selectedChapter && !selectedChapter.locked && isLastLesson() && (
-                  <Button
+                  <button
+                    type="button"
                     onClick={() => handleMarkChapterComplete(selectedChapter.id, selectedChapter.completed)}
                     disabled={markingComplete === selectedChapter.id}
-                    className={`rounded-xl px-6 transition-all duration-300 ${selectedChapter.completed
-                      ? 'bg-emerald-600 hover:bg-red-600 text-white border-0'
-                      : 'bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white border-0 shadow-lg shadow-emerald-500/30'
-                      }`}
+                    className={`${pressClass(selectedChapter.completed ? 'white' : 'mint', 'sm')} px-5 disabled:opacity-60 col-span-2 order-first sm:order-none`}
                   >
                     {markingComplete === selectedChapter.id ? (
                       <>
-                        <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2" />
+                        <span className="w-4 h-4 border-2 border-current/30 border-t-current rounded-full animate-spin" />
                         Mise à jour...
                       </>
                     ) : selectedChapter.completed ? (
                       <>
-                        <CheckCircle className="mr-2 h-4 w-4" />
+                        <CheckCircle className="h-4 w-4 text-[var(--mint)]" />
                         Marquer comme non lu
                       </>
                     ) : (
                       <>
-                        <Circle className="mr-2 h-4 w-4" />
+                        <Circle className="h-4 w-4" />
                         Marquer comme lu
                       </>
                     )}
-                  </Button>
+                  </button>
                 )}
 
-                <Button
-                  variant="outline"
+                <button
+                  type="button"
                   onClick={() => navigateToChapter('prev')}
                   disabled={!canNavigate('prev')}
-                  className="rounded-xl border-slate-600 text-slate-300 hover:text-white hover:bg-slate-700 disabled:opacity-30"
+                  className={`${pressClass('white', 'sm')} whitespace-nowrap px-3 text-[13px] sm:text-sm disabled:opacity-40 disabled:cursor-not-allowed`}
                 >
                   Chapitre précédent
-                  <ArrowLeft className="mr-2 h-4 w-4" />
-                </Button>
+                  <ArrowLeft className="h-4 w-4" />
+                </button>
               </div>
 
               {/* Content Tabs */}
-              <Card ref={tabsRef} className="border-0 shadow-xl bg-slate-800/50 backdrop-blur-sm overflow-hidden scroll-mt-20">
+              <div ref={tabsRef} className="rounded-[28px] bg-white border border-[var(--line)] overflow-hidden scroll-mt-20">
                 <Tabs key={`tabs-${selectedChapter.id}`} value={activeTab} onValueChange={setActiveTab} className="w-full">
-                  <TabsList className="w-full justify-start bg-slate-900/50 rounded-none p-0 h-auto border-b border-slate-700/50 flex-wrap">
-                    <TabsTrigger
-                      value="description"
-                      className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-white px-6 py-4 text-slate-400"
-                    >
-                      <FileText className="w-4 h-4 ml-2" />
-                      Description
-                    </TabsTrigger>
-                    <TabsTrigger
-                      value="course"
-                      className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-white px-6 py-4 text-slate-400"
-                    >
-                      <BookOpen className="w-4 h-4 ml-2" />
-                      Cours
-                    </TabsTrigger>
-                    <TabsTrigger
-                      value="resources"
-                      className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-white px-6 py-4 text-slate-400"
-                    >
-                      <Download className="w-4 h-4 ml-2" />
-                      Ressources
-                    </TabsTrigger>
-                    {/* Quiz IA and Voice Quiz - Only show on last lesson of chapter */}
-                    {isLastLesson() && (
-                      <>
-                        {/* Voice-only chapters ("Learn") have no written or spoken quiz */}
-                        {selectedChapter.writtenQuiz !== false && (
-                          <>
-                            <TabsTrigger
-                              value="quiz"
-                              className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-white px-6 py-4 text-slate-400"
-                            >
-                              <Sparkles className="w-4 h-4 ml-2" />
-                              Exercice
-                            </TabsTrigger>
-                            <TabsTrigger
-                              value="vocal-exercise"
-                              className="rounded-none border-b-2 border-transparent data-[state=active]:border-purple-500 data-[state=active]:bg-transparent data-[state=active]:text-purple-400 px-6 py-4 text-slate-400"
-                            >
-                              <Mic className="w-4 h-4 ml-2 text-purple-400" />
-                              ExerciceParVocale
-                            </TabsTrigger>
-                          </>
-                        )}
-                        <TabsTrigger
-                          value="voice-quiz"
-                          className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-white px-6 py-4 text-slate-400"
-                        >
-                          <Mic className="w-4 h-4 ml-2" />
-                          Communication
-                        </TabsTrigger>
-                      </>
-                    )}
-                  </TabsList>
+                  <div className="border-b border-[var(--line)] bg-[color-mix(in_srgb,var(--cream)_60%,transparent)] p-2 overflow-x-auto">
+                    <TabsList className="h-auto bg-transparent p-0 gap-1 flex flex-wrap justify-start">
+                      <TabsTrigger value="description" className={tabClass}>
+                        <FileText className="w-4 h-4 mr-1.5" />
+                        Description
+                      </TabsTrigger>
+                      <TabsTrigger value="course" className={tabClass}>
+                        <BookOpen className="w-4 h-4 mr-1.5" />
+                        Cours
+                      </TabsTrigger>
+                      <TabsTrigger value="resources" className={tabClass}>
+                        <Download className="w-4 h-4 mr-1.5" />
+                        Ressources
+                      </TabsTrigger>
+                      {/* Quiz IA and Voice Quiz - Only show on last lesson of chapter */}
+                      {isLastLesson() && (
+                        <>
+                          {/* Voice-only chapters ("Learn") have no written or spoken quiz */}
+                          {selectedChapter.writtenQuiz !== false && (
+                            <>
+                              <TabsTrigger value="quiz" className={tabClass}>
+                                <Sparkles className="w-4 h-4 mr-1.5" />
+                                Exercice
+                              </TabsTrigger>
+                              <TabsTrigger value="vocal-exercise" className={tabClass}>
+                                <Mic className="w-4 h-4 mr-1.5" />
+                                ExerciceParVocale
+                              </TabsTrigger>
+                            </>
+                          )}
+                          <TabsTrigger value="voice-quiz" className={tabClass}>
+                            <Mic className="w-4 h-4 mr-1.5" />
+                            Communication
+                          </TabsTrigger>
+                        </>
+                      )}
+                    </TabsList>
+                  </div>
 
-                  <CardContent className="pt-6">
+                  <div className="p-4 sm:p-6">
                     <TabsContent value="description" className="mt-0">
-                      <div className="prose prose-invert max-w-none">
+                      <div className="prose max-w-none">
                         {selectedChapter.description ? (
-                          <MixedText as="p" dir={dirOf(selectedChapter.description)} text={selectedChapter.description} className="text-slate-300 leading-relaxed" />
+                          <MixedText as="p" dir={dirOf(selectedChapter.description)} text={selectedChapter.description} className="text-[var(--ink)] leading-relaxed" />
                         ) : (
-                          <p className="text-slate-500">Aucune description disponible pour ce chapitre.</p>
+                          <p className="text-[var(--ink-soft)]">Aucune description disponible pour ce chapitre.</p>
                         )}
                       </div>
-
                     </TabsContent>
 
                     <TabsContent value="course" className="mt-0">
-                      <div className="prose prose-invert max-w-none">
+                      <div className="prose max-w-none">
                         {selectedChapter.content ? (
-                          <div dangerouslySetInnerHTML={{ __html: selectedChapter.content }} className="text-slate-300" />
+                          <div dangerouslySetInnerHTML={{ __html: selectedChapter.content }} className="text-[var(--ink)]" />
                         ) : (
                           <div className="text-center py-8">
-                            <BookOpen className="w-12 h-12 text-slate-600 mx-auto mb-3" />
-                            <p className="text-slate-500">Aucun contenu de cours disponible.</p>
+                            <BookOpen className="w-12 h-12 text-[var(--line)] mx-auto mb-3" />
+                            <p className="text-[var(--ink-soft)]">Aucun contenu de cours disponible.</p>
                           </div>
                         )}
                       </div>
                     </TabsContent>
 
                     <TabsContent value="resources" className="mt-0">
-                      <div className="space-y-4">
-                        {/* Lesson resources first (if lesson selected) */}
+                      <div className="space-y-3">
                         {selectedLesson?.pdfUrl && (
-                          <a
-                            href={selectedLesson.pdfUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center gap-4 p-4 bg-slate-700/30 rounded-2xl hover:bg-slate-700/50 transition-all duration-300 group border border-slate-600/30 hover:border-red-500/30"
-                          >
-                            <div className="p-3 bg-gradient-to-br from-red-500 to-pink-500 rounded-xl shadow-lg group-hover:shadow-red-500/30 transition-shadow">
-                              <FileText className="h-6 w-6 text-white" />
-                            </div>
+                          <a href={selectedLesson.pdfUrl} target="_blank" rel="noopener noreferrer" className={resourceRow}>
+                            <div className="p-3 rounded-2xl bg-[var(--coral-soft)] text-[var(--coral)]"><FileText className="h-6 w-6" /></div>
                             <div className="flex-1">
-                              <p className="font-bold text-white">Document PDF - Leçon</p>
-                              <p className="text-sm text-slate-400">Support de la leçon à télécharger</p>
+                              <p className="font-bold">Document PDF - Leçon</p>
+                              <p className="text-sm text-[var(--ink-soft)]">Support de la leçon à télécharger</p>
                             </div>
-                            <Download className="h-5 w-5 text-slate-400 group-hover:text-white transition-colors" />
+                            <Download className="h-5 w-5 text-[var(--ink-soft)] group-hover:text-[var(--ink)]" />
                           </a>
                         )}
-
                         {selectedLesson?.audioUrl && (
-                          <a
-                            href={selectedLesson.audioUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center gap-4 p-4 bg-slate-700/30 rounded-2xl hover:bg-slate-700/50 transition-all duration-300 group border border-slate-600/30 hover:border-purple-500/30"
-                          >
-                            <div className="p-3 bg-gradient-to-br from-purple-500 to-indigo-500 rounded-xl shadow-lg group-hover:shadow-purple-500/30 transition-shadow">
-                              <Headphones className="h-6 w-6 text-white" />
-                            </div>
+                          <a href={selectedLesson.audioUrl} target="_blank" rel="noopener noreferrer" className={resourceRow}>
+                            <div className="p-3 rounded-2xl bg-[var(--brand-soft)] text-[var(--brand)]"><Headphones className="h-6 w-6" /></div>
                             <div className="flex-1">
-                              <p className="font-bold text-white">Audio - Leçon</p>
-                              <p className="text-sm text-slate-400">Écoutez la leçon en audio</p>
+                              <p className="font-bold">Audio - Leçon</p>
+                              <p className="text-sm text-[var(--ink-soft)]">Écoutez la leçon en audio</p>
                             </div>
-                            <Download className="h-5 w-5 text-slate-400 group-hover:text-white transition-colors" />
+                            <Download className="h-5 w-5 text-[var(--ink-soft)] group-hover:text-[var(--ink)]" />
                           </a>
                         )}
-
-                        {/* Chapter resources */}
                         {selectedChapter.pdfUrl && (
-                          <a
-                            href={selectedChapter.pdfUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center gap-4 p-4 bg-slate-700/30 rounded-2xl hover:bg-slate-700/50 transition-all duration-300 group border border-slate-600/30 hover:border-red-500/30"
-                          >
-                            <div className="p-3 bg-gradient-to-br from-red-500 to-pink-500 rounded-xl shadow-lg group-hover:shadow-red-500/30 transition-shadow">
-                              <FileText className="h-6 w-6 text-white" />
-                            </div>
+                          <a href={selectedChapter.pdfUrl} target="_blank" rel="noopener noreferrer" className={resourceRow}>
+                            <div className="p-3 rounded-2xl bg-[var(--coral-soft)] text-[var(--coral)]"><FileText className="h-6 w-6" /></div>
                             <div className="flex-1">
-                              <p className="font-bold text-white">Document PDF - Chapitre</p>
-                              <p className="text-sm text-slate-400">Support de cours à télécharger</p>
+                              <p className="font-bold">Document PDF - Chapitre</p>
+                              <p className="text-sm text-[var(--ink-soft)]">Support de cours à télécharger</p>
                             </div>
-                            <Download className="h-5 w-5 text-slate-400 group-hover:text-white transition-colors" />
+                            <Download className="h-5 w-5 text-[var(--ink-soft)] group-hover:text-[var(--ink)]" />
                           </a>
                         )}
-
                         {selectedChapter.audioUrl && (
-                          <a
-                            href={selectedChapter.audioUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center gap-4 p-4 bg-slate-700/30 rounded-2xl hover:bg-slate-700/50 transition-all duration-300 group border border-slate-600/30 hover:border-purple-500/30"
-                          >
-                            <div className="p-3 bg-gradient-to-br from-purple-500 to-indigo-500 rounded-xl shadow-lg group-hover:shadow-purple-500/30 transition-shadow">
-                              <Headphones className="h-6 w-6 text-white" />
-                            </div>
+                          <a href={selectedChapter.audioUrl} target="_blank" rel="noopener noreferrer" className={resourceRow}>
+                            <div className="p-3 rounded-2xl bg-[var(--brand-soft)] text-[var(--brand)]"><Headphones className="h-6 w-6" /></div>
                             <div className="flex-1">
-                              <p className="font-bold text-white">Audio - Chapitre</p>
-                              <p className="text-sm text-slate-400">Écoutez le cours en audio</p>
+                              <p className="font-bold">Audio - Chapitre</p>
+                              <p className="text-sm text-[var(--ink-soft)]">Écoutez le cours en audio</p>
                             </div>
-                            <Download className="h-5 w-5 text-slate-400 group-hover:text-white transition-colors" />
+                            <Download className="h-5 w-5 text-[var(--ink-soft)] group-hover:text-[var(--ink)]" />
                           </a>
                         )}
-
                         {!selectedChapter.pdfUrl && !selectedChapter.audioUrl && !selectedLesson?.pdfUrl && !selectedLesson?.audioUrl && (
-                          <div className="text-center py-12">
-                            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-slate-700/30 flex items-center justify-center">
-                              <FileText className="h-8 w-8 text-slate-600" />
+                          <div className="text-center py-10">
+                            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[var(--cream-deep)] flex items-center justify-center">
+                              <FileText className="h-8 w-8 text-[var(--ink-soft)]" />
                             </div>
-                            <p className="text-slate-400 font-medium">Aucune ressource disponible</p>
-                            <p className="text-slate-500 text-sm mt-1">Ce contenu ne contient pas de fichiers téléchargeables</p>
+                            <p className="font-semibold">Aucune ressource disponible</p>
+                            <p className="text-[var(--ink-soft)] text-sm mt-1">Ce contenu ne contient pas de fichiers téléchargeables</p>
                           </div>
                         )}
                       </div>
@@ -1122,24 +887,134 @@ export default function StudentCourseDetail() {
                         />
                       </TabsContent>
                     )}
-                  </CardContent>
+                  </div>
                 </Tabs>
-              </Card>
+              </div>
             </div>
           ) : (
-            <div className="flex items-center justify-center h-full">
+            <div className="flex items-center justify-center min-h-[50vh]">
               <div className="text-center p-8">
-                <div className="w-24 h-24 mx-auto mb-6 rounded-3xl bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center">
-                  <Play className="h-12 w-12 text-primary" />
+                <div className="w-20 h-20 mx-auto mb-6 rounded-3xl bg-[var(--gold-soft)] flex items-center justify-center">
+                  <Play className="h-10 w-10 text-[var(--gold-deep)]" />
                 </div>
-                <h3 className="text-2xl font-bold text-white mb-3">Sélectionnez un chapitre</h3>
-                <p className="text-slate-400 max-w-sm mx-auto">
+                <h3 className="font-display text-2xl font-bold mb-2">Sélectionnez un chapitre</h3>
+                <p className="text-[var(--ink-soft)] max-w-sm mx-auto">
                   Choisissez un chapitre dans le menu à droite pour commencer votre apprentissage
                 </p>
               </div>
             </div>
           )}
         </div>
+
+        {/* Sidebar - progress + chapters */}
+        <aside className="w-full lg:w-[360px] shrink-0 order-2 lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100vh-6rem)] flex flex-col gap-4">
+          {/* Progress card */}
+          <div className="rounded-[28px] bg-white border border-[var(--line)] p-5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-2xl bg-[var(--gold-soft)] text-[var(--gold-deep)] flex items-center justify-center">
+                  <Trophy className="w-5 h-5" />
+                </div>
+                <div>
+                  <p className="text-sm text-[var(--ink-soft)]">Votre progression</p>
+                  <p className="font-display text-xl font-bold">{completedChapters}/{totalChapters}</p>
+                </div>
+              </div>
+              <p className="font-display text-2xl font-bold text-[var(--mint)]">{Math.round(progressPercent)}%</p>
+            </div>
+            <div className="mt-3 h-2 rounded-full bg-[var(--cream-deep)] overflow-hidden">
+              <div className="h-full rounded-full bg-[var(--mint)] transition-all duration-500" style={{ width: `${progressPercent}%` }} />
+            </div>
+          </div>
+
+          {/* Chapters list */}
+          <div className="rounded-[28px] bg-white border border-[var(--line)] p-2 lg:overflow-y-auto lg:min-h-0">
+            {(course.chapters || []).map((chapter, chapterIndex) => {
+              const active = selectedChapter?.id === chapter.id;
+              return (
+                <button
+                  type="button"
+                  key={chapter.id}
+                  onClick={() => handleChapterClick(chapter)}
+                  aria-current={active ? 'true' : undefined}
+                  className={`w-full text-left mb-1 last:mb-0 rounded-2xl p-3 flex items-center gap-3 transition-colors ${chapter.locked
+                    ? 'opacity-55 hover:bg-[var(--cream)]'
+                    : active
+                      ? 'bg-[var(--gold-soft)] ring-2 ring-[var(--gold)]'
+                      : 'hover:bg-[var(--cream)]'
+                    }`}
+                >
+                  <div className={`shrink-0 w-11 h-11 rounded-xl flex items-center justify-center ${chapter.locked
+                    ? 'bg-[var(--cream-deep)] text-[var(--ink-soft)]'
+                    : chapter.completed
+                      ? 'bg-[var(--mint-soft)] text-[var(--mint)]'
+                      : active
+                        ? 'bg-[var(--gold)] text-[var(--ink)]'
+                        : 'bg-[var(--cream)] text-[var(--ink-soft)]'
+                    }`}>
+                    {chapter.locked ? (
+                      <Lock className="h-4 w-4" />
+                    ) : chapter.completed ? (
+                      <CheckCircle className="h-5 w-5" />
+                    ) : active ? (
+                      <Pause className="h-4 w-4" />
+                    ) : (
+                      <Play className="h-4 w-4" />
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-0.5">
+                      <span className="text-xs font-semibold text-[var(--ink-soft)]">Chapitre {chapterIndex + 1}</span>
+                      {chapter.completed && (
+                        <span className="rounded-full bg-[var(--mint-soft)] text-[var(--mint)] text-[10px] font-bold px-2 py-0.5">Terminé</span>
+                      )}
+                    </div>
+                    <h3 className="font-semibold text-sm min-w-0">
+                      <ChapterTitle title={chapter.title} truncate />
+                    </h3>
+                    {!!chapter.duration && (
+                      <p className="text-xs text-[var(--ink-soft)] mt-0.5 flex items-center gap-1">
+                        <Clock className="w-3 h-3" />
+                        {chapter.duration} min
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex flex-col gap-1 shrink-0">
+                    {chapter.videoUrl && <Video className="h-3.5 w-3.5 text-[var(--brand)]" />}
+                    {chapter.pdfUrl && <FileText className="h-3.5 w-3.5 text-[var(--coral)]" />}
+                    {chapter.audioUrl && <Headphones className="h-3.5 w-3.5 text-[var(--brand)]" />}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Premium upgrade */}
+          {hasLocked && (
+            <Link to="/premium-plans" className="block rounded-[28px] bg-[var(--ink)] text-white p-5 hover:bg-[#26364a] transition-colors">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-2xl bg-[var(--gold)] text-[var(--ink)] flex items-center justify-center">
+                  <Crown className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="font-bold">Contenu Premium</p>
+                  <p className="text-xs text-white/70">Débloquez tous les chapitres</p>
+                </div>
+              </div>
+            </Link>
+          )}
+
+          {/* AI tutor card: only for courses that really have it */}
+          {courseHasTutor && (
+            <div dir="rtl" className="rounded-[28px] bg-[var(--brand-soft)] p-5 flex items-center gap-3">
+              <img src="/landing/hero-poster.webp" alt="الأستاذ أنس" className="w-14 h-14 rounded-2xl object-cover object-top shrink-0 bg-white" />
+              <div>
+                <p className="font-bold">الأستاذ أنس</p>
+                <p className="text-xs text-[var(--ink-soft)]">مدرّبك الذكي: يشرح لك ويحاورك بالصوت.</p>
+              </div>
+            </div>
+          )}
+        </aside>
       </div>
     </div>
   );
