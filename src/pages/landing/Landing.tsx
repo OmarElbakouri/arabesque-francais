@@ -110,7 +110,7 @@ export default function Landing({ track: landing }: { track: Track }) {
               <AccountMenu t={t.nav} lang={lang} />
             ) : (
               <>
-                <Link to="/login" className="whitespace-nowrap text-[15px] font-semibold text-[var(--ink-soft)] hover:text-[var(--ink)]">{t.nav.login}</Link>
+                <Link to="/login" className="btn-press whitespace-nowrap rounded-2xl bg-[var(--brand)] px-3 py-2 text-sm font-bold text-white [--lip:#364c64] sm:px-4 sm:text-[15px]">{t.nav.login}</Link>
                 <Link to="/register" onClick={() => track('nav_start_click')} className="btn-press hidden rounded-2xl bg-[var(--gold)] px-4 py-2 text-[15px] font-bold text-[var(--ink)] sm:block">
                   {t.nav.start}
                 </Link>
