@@ -8,7 +8,7 @@ import { Showcase } from './Showcase';
 import { HeroDemo } from './HeroDemo';
 import { PlacementQuiz } from './PlacementQuiz';
 import { AccountMenu } from './AccountMenu';
-import { InstallLink } from './InstallLink';
+import { InstallSection } from './InstallSection';
 import { hasLiveSession } from './session';
 import { CoursesSection, FaqSection, FinalCta, LandingFooter, PricingSection } from './Sections';
 import { rise } from './motion';
@@ -148,8 +148,7 @@ export default function Landing({ track: landing }: { track: Track }) {
                     {t.hero.ctaAlt}
                   </a>
                 </div>
-                <div className="mt-7 text-center lg:text-start"><InstallLink label={t.nav.installPhone} from="hero" /></div>
-                <ul className="mt-6 flex flex-wrap items-center justify-center gap-2 lg:justify-start">
+                <ul className="mt-8 flex flex-wrap items-center justify-center gap-2 lg:justify-start">
                   {t.hero.stats(courses.length, Math.floor(totalLessons(courses) / 50) * 50).map((s, i) => (
                     <li key={s} className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ${['bg-[var(--brand-soft)] text-[var(--brand)]', 'bg-[var(--gold-soft)] text-[#8a5d0b]', 'bg-[var(--mint-soft)] text-[#1f7a5a]'][i % 3]}`}>
                       {s}
@@ -164,6 +163,8 @@ export default function Landing({ track: landing }: { track: Track }) {
             </motion.div>
           </div>
         </section>
+
+        <InstallSection t={t.app} />
 
         {/* How it works */}
         <section className="bg-white py-20">

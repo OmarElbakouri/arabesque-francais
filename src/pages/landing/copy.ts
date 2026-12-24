@@ -58,6 +58,12 @@ export const COPY = {
       ],
     },
     final: { title: 'درسك الأول ينتظرك', sub: 'دقيقة واحدة لتجد الدورة المناسبة لك.', cta: 'اكتشف الدورة المناسبة لك' },
+    app: {
+      title: "BCLT على هاتفك",
+      sub: "ضع التطبيق على شاشتك الرئيسية وافتح دروسك بلمسة واحدة.",
+      points: ["مجاني، بدون متجر التطبيقات", "يعمل على iPhone و Android", "تسجّل الدخول مرة كل 30 يومًا"],
+      cta: "ثبّت التطبيق",
+    },
     footer: { rights: 'جميع الحقوق محفوظة' },
     quiz: {
       close: 'إغلاق', back: 'رجوع', step: (i: number, n: number) => `${i} / ${n}`,
@@ -119,6 +125,12 @@ export const COPY = {
       ],
     },
     final: { title: 'Votre première leçon vous attend', sub: 'Une minute pour trouver le bon cours.', cta: 'Trouver mon cours' },
+    app: {
+      title: "BCLT sur votre téléphone",
+      sub: "Ajoutez l'application à votre écran d'accueil et ouvrez vos cours en un geste.",
+      points: ["Gratuit, sans passer par un store", "Sur iPhone et Android", "Une seule connexion tous les 30 jours"],
+      cta: "Installer l'application",
+    },
     footer: { rights: 'Tous droits réservés' },
     quiz: {
       close: 'Fermer', back: 'Retour', step: (i: number, n: number) => `${i} / ${n}`,
@@ -180,6 +192,12 @@ export const COPY = {
       ],
     },
     final: { title: 'Your first lesson is waiting', sub: 'One minute to find the right course.', cta: 'Find my course' },
+    app: {
+      title: "BCLT on your phone",
+      sub: "Add the app to your home screen and open your lessons with one tap.",
+      points: ["Free, no app store needed", "Works on iPhone and Android", "Log in once every 30 days"],
+      cta: "Install the app",
+    },
     footer: { rights: 'All rights reserved' },
     quiz: {
       close: 'Close', back: 'Back', step: (i: number, n: number) => `${i} / ${n}`,
