@@ -56,6 +56,42 @@
 
 
   <body>
+    <!-- Splash screen of the installed app (opened from the home screen), once per launch. Inline: it must show before any
+         JS file has loaded. It leaves when the first page is ready (no loading spinner), after 1.2 s at least, 5 s at most. -->
+    <div id="splash" aria-hidden="true" hidden>
+      <img src="/icons/icon-192x192.png" alt="" width="112" height="112" />
+      <strong>BCLT Academy</strong>
+    </div>
+    <style>
+      #splash:not([hidden]) { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; background: #fff8ee; color: #1d2a3a; transition: opacity .35s ease; }
+      #splash.dark { background: #141d28; color: #f3ece1; }
+      #splash.leaving { opacity: 0; pointer-events: none; }
+      #splash img { border-radius: 26px; box-shadow: 0 22px 44px -20px rgba(78, 106, 136, .65); animation: splash-in .5s cubic-bezier(.2, .9, .3, 1.2) both; }
+      #splash strong { font: 800 26px 'Baloo Bhaijaan 2', 'Nunito', system-ui, sans-serif; animation: splash-in .5s .12s ease-out both; }
+      @keyframes splash-in { from { opacity: 0; transform: scale(.86); } }
+      @media (prefers-reduced-motion: reduce) { #splash img, #splash strong { animation: none; } }
+    </style>
+    <script>
+      (function () {
+        var splash = document.getElementById('splash');
+        try {
+          var isApp = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+          if (!isApp || sessionStorage.getItem('bclt_splash')) { splash.remove(); return; }
+          sessionStorage.setItem('bclt_splash', '1');
+          if (localStorage.getItem('bclt_theme') === 'dark') splash.classList.add('dark');
+        } catch (e) { splash.remove(); return; }
+        splash.hidden = false;
+        var start = Date.now();
+        var timer = setInterval(function () {
+          var root = document.getElementById('root'), waited = Date.now() - start;
+          var ready = root && root.childElementCount > 0 && !root.querySelector('.animate-spin');
+          if (waited < 5000 && (waited < 1200 || !ready)) return;
+          clearInterval(timer);
+          splash.classList.add('leaving');
+          setTimeout(function () { splash.remove(); }, 400);
+        }, 80);
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

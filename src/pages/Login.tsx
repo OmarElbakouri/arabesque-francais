@@ -9,7 +9,6 @@ import { AuthShell, AuthSwitch, authIcon, authInput } from '@/components/brand/A
 import { PressButton } from '@/components/brand/brand';
 import { useAuthStore } from '@/stores/authStore';
 import { isInstalledApp } from '@/lib/install';
-import { toast } from '@/hooks/use-toast';
 
 export default function Login() {
   const [error, setError] = useState('');
@@ -22,11 +21,6 @@ export default function Login() {
     try {
       setError('');
       await login(data.email, data.password);
-      toast({
-        title: 'مرحباً بك!',
-        description: 'تم تسجيل الدخول بنجاح',
-      });
-
       // Redirect based on role
       const authState = useAuthStore.getState();
       if (authState.user?.role === 'ADMIN') {

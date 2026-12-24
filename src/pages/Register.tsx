@@ -9,7 +9,6 @@ import { AuthShell, AuthSwitch, authIcon, authInput } from '@/components/brand/A
 import { PressButton } from '@/components/brand/brand';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useAuthStore } from '@/stores/authStore';
-import { toast } from '@/hooks/use-toast';
 import { signupTrack } from '@/pages/landing/prefs';
 
 export default function Register() {
@@ -40,10 +39,6 @@ export default function Register() {
       if (courseTrack) payload.courseTrack = courseTrack;
 
       await registerUser(payload);
-      toast({
-        title: 'مرحباً بك!',
-        description: 'تم إنشاء حسابك بنجاح',
-      });
       // Naviguer directement vers le test d'orientation pour éviter la page blanche
       // Le test d'orientation vérifiera si l'utilisateur a déjà complété le test
       // The orientation test is about French: English-track learners go straight to their courses
