@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import logoImg from '@/assets/logo.jpg';
 import { useAuthStore } from '@/stores/authStore';
 import { AccountMenu } from './AccountMenu';
+import { InstallLink } from './InstallLink';
 import { hasLiveSession } from './session';
 import { rise } from './motion';
 import { CHOOSER, COPY, LANGS, PAGE_TITLES, type Lang, type Track } from './copy';
@@ -102,6 +103,8 @@ export default function LanguageChooser() {
               </motion.div>
             ))}
           </div>
+
+          <div className="mt-8 text-center sm:mt-10"><InstallLink label={nav.installPhone} from="chooser" /></div>
         </div>
       </main>
 
