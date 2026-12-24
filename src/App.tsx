@@ -29,6 +29,8 @@ const Blog = lazy(() => import("./pages/Blog"));
 const FAQ = lazy(() => import("./pages/FAQ"));
 const PremiumPlans = lazy(() => import("./pages/PremiumPlans"));
 const DevicesPage = lazy(() => import("./pages/Devices"));
+const Install = lazy(() => import("./pages/Install"));
+const AppStart = lazy(() => import("./pages/AppStart"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const AdminLayout = lazy(() => import("./pages/admin/AdminLayout"));
 const CommercialLayout = lazy(() => import("./pages/commercial/CommercialLayout"));
@@ -76,6 +78,8 @@ const App = () => (
           {/* Public routes with Navbar */}
           <Route path="/home" element={<Navigate to="/" replace />} />
           <Route path="/landing-preview" element={<Navigate to="/" replace />} />
+          <Route path="/install" element={<Install />} />
+          <Route path="/app" element={<AppStart />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />

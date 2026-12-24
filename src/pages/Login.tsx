@@ -8,6 +8,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { AuthShell, AuthSwitch, authIcon, authInput } from '@/components/brand/AuthShell';
 import { PressButton } from '@/components/brand/brand';
 import { useAuthStore } from '@/stores/authStore';
+import { isInstalledApp } from '@/lib/install';
 import { toast } from '@/hooks/use-toast';
 
 export default function Login() {
@@ -43,9 +44,12 @@ export default function Login() {
     }
   };
 
+  // In the installed app, new students first pick English or French, like on the website
+  const signUpPath = isInstalledApp() ? '/' : '/register';
+
   return (
     <AuthShell title="تسجيل الدخول" sub="أدخل بياناتك للوصول إلى حسابك"
-      footer={<AuthSwitch question="ليس لديك حساب؟" to="/register" label="إنشاء حساب جديد" />}>
+      footer={<AuthSwitch question="ليس لديك حساب؟" to={signUpPath} label="إنشاء حساب جديد" />}>
       {error && (
         <Alert variant="destructive" className="mb-5 rounded-2xl">
           <AlertCircle className="h-4 w-4" />

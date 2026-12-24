@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { Check, ChevronDown } from 'lucide-react';
 import poster from '@/assets/professor-video/poster.jpg';
 import logoImg from '@/assets/logo.jpg';
+import { useInstall } from '@/lib/install';
 import type { Copy, Lang } from './copy';
 import { rememberCourse, type LandingCourse, type Taught } from './data';
 import { track } from './track';
@@ -155,6 +156,7 @@ export function FinalCta({ t, onStart }: { t: Copy['final']; onStart: () => void
 }
 
 export function LandingFooter({ t, nav }: { t: Copy['footer']; nav: Copy['nav'] }) {
+  const { installed } = useInstall();
   return (
     <footer className="border-t border-black/5 py-10">
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-6 px-5 text-sm text-[var(--ink-soft)] sm:flex-row sm:justify-between">
@@ -162,11 +164,12 @@ export function LandingFooter({ t, nav }: { t: Copy['footer']; nav: Copy['nav'] 
           <img src={logoImg} alt="" className="h-8 w-8 rounded-lg object-cover" />
           <span className="font-display font-bold text-[var(--ink)]">BCLT Academy</span>
         </div>
-        <nav className="flex gap-5">
+        <nav className="flex flex-wrap justify-center gap-x-5 gap-y-2">
           <a href="#courses" className="hover:text-[var(--ink)]">{nav.courses}</a>
           <a href="#pricing" className="hover:text-[var(--ink)]">{nav.pricing}</a>
           <a href="#faq" className="hover:text-[var(--ink)]">{nav.faq}</a>
           <Link to="/login" className="hover:text-[var(--ink)]">{nav.login}</Link>
+          {!installed && <Link to="/install" className="hover:text-[var(--ink)]">{nav.install}</Link>}
         </nav>
         <p>© {new Date().getFullYear()} BCLT Academy · {t.rights}</p>
       </div>

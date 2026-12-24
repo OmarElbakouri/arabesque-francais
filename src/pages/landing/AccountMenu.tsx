@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import * as Menu from '@radix-ui/react-dropdown-menu';
-import { BookOpen, LogOut } from 'lucide-react';
+import { BookOpen, LogOut, Smartphone } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
+import { useInstall } from '@/lib/install';
 import type { Copy, Lang } from './copy';
 import { track } from './track';
 
@@ -12,6 +13,7 @@ export function AccountMenu({ t, lang }: { t: Copy['nav']; lang: Lang }) {
   const name = [user?.prenom, user?.nom].filter(Boolean).join(' ');
   const initial = (user?.prenom || user?.email || '?').trim().charAt(0).toUpperCase();
   const rtl = lang === 'ar';
+  const { installed } = useInstall();
 
   return (
     <div className="flex items-center gap-2">
@@ -36,6 +38,13 @@ export function AccountMenu({ t, lang }: { t: Copy['nav']; lang: Lang }) {
                 <BookOpen className="h-4 w-4 text-[var(--brand)]" /> {t.myCourses}
               </Link>
             </Menu.Item>
+            {!installed && (
+              <Menu.Item asChild>
+                <Link to="/install" className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[15px] font-semibold outline-none data-[highlighted]:bg-white">
+                  <Smartphone className="h-4 w-4 text-[var(--brand)]" /> {t.install}
+                </Link>
+              </Menu.Item>
+            )}
             <Menu.Item onSelect={() => { track('logout'); logout(); }}
               className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-[15px] font-semibold text-[#b5452a] outline-none data-[highlighted]:bg-[var(--coral-soft)]">
               <LogOut className="h-4 w-4" /> {t.logout}

@@ -2,7 +2,7 @@ import { forwardRef, useEffect, type ButtonHTMLAttributes, type ReactNode } from
 import { motion } from 'framer-motion';
 import { Moon, Sun } from 'lucide-react';
 import { rise } from '@/pages/landing/motion';
-import { useTheme } from '@/lib/theme';
+import { syncThemeColor, useTheme } from '@/lib/theme';
 
 // Several components can ask for the brand look at once (the navbar and the page): count them, so the class only
 // leaves <body> when the last one unmounts.
@@ -16,9 +16,11 @@ export function useBrandBody() {
   useEffect(() => {
     users += 1;
     document.body.classList.add('brand');
+    syncThemeColor();
     return () => {
       users -= 1;
       if (users === 0) document.body.classList.remove('brand');
+      syncThemeColor();
     };
   }, []);
 }

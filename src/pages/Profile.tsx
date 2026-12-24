@@ -109,6 +109,8 @@ export default function Profile() {
       });
 
       if (response.data.success) {
+        // The change logs out every device; this one continues with the new token
+        if (response.data.data?.token) localStorage.setItem('jwt_token', response.data.data.token);
         setPasswordData({
           currentPassword: '',
           newPassword: '',

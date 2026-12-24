@@ -1,9 +1,10 @@
 import { Link, useLocation } from 'react-router-dom';
 import * as Menu from '@radix-ui/react-dropdown-menu';
-import { Menu as MenuIcon, X, LogOut, MessageSquare, User, ChevronDown } from 'lucide-react';
+import { Menu as MenuIcon, X, LogOut, MessageSquare, Smartphone, User, ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import { useAuthStore } from '@/stores/authStore';
 import { useBrandBody, pressClass, ThemeToggle } from '@/components/brand/brand';
+import { useInstall } from '@/lib/install';
 import logo from '@/assets/logo.jpg';
 
 const PLAN_PILL: Record<string, { label: string; className: string }> = {
@@ -20,6 +21,7 @@ export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const { user, isAuthenticated, logout } = useAuthStore();
   const location = useLocation();
+  const { installed } = useInstall();
 
   const isActive = (path: string) => location.pathname === path || location.pathname.startsWith(`${path}/`);
   const role = user?.role;
@@ -82,6 +84,13 @@ export function Navbar() {
                         <User className="h-4 w-4" /> الملف الشخصي
                       </Link>
                     </Menu.Item>
+                    {!installed && (
+                      <Menu.Item asChild>
+                        <Link to="/install" className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold outline-none data-[highlighted]:bg-[var(--cream)]">
+                          <Smartphone className="h-4 w-4" /> التطبيق على هاتفك
+                        </Link>
+                      </Menu.Item>
+                    )}
                     <Menu.Item onSelect={logout} className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-[var(--coral-ink)] outline-none data-[highlighted]:bg-[var(--coral-soft)]">
                       <LogOut className="h-4 w-4" /> تسجيل الخروج
                     </Menu.Item>
@@ -129,6 +138,11 @@ export function Navbar() {
               <Link to="/messages" onClick={() => setIsOpen(false)}
                 className={`flex items-center gap-2 rounded-xl px-3 py-2.5 font-semibold ${isActive('/messages') ? 'bg-white ring-1 ring-black/5' : 'text-[var(--ink-soft)]'}`}>
                 <MessageSquare className="h-4 w-4" /> الرسائل
+              </Link>
+            )}
+            {!installed && (
+              <Link to="/install" onClick={() => setIsOpen(false)} className="flex items-center gap-2 rounded-xl px-3 py-2.5 font-semibold text-[var(--ink-soft)]">
+                <Smartphone className="h-4 w-4" /> ثبّت التطبيق
               </Link>
             )}
           </div>

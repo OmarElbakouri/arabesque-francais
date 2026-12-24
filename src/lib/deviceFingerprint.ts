@@ -3,6 +3,8 @@
  * Generates a unique device fingerprint for tracking devices
  */
 
+import { isInstalledApp } from './install';
+
 // Simple fingerprint generator (fallback if FingerprintJS not available)
 function generateSimpleFingerprint(): string {
   const data = [
@@ -49,8 +51,12 @@ export function detectDeviceType(): 'PHONE' | 'TABLET' | 'LAPTOP' | 'DESKTOP' | 
   return 'OTHER';
 }
 
-// Get device name
+// Get device name; the installed app is labelled, because on iPhone it counts as a device separate from Safari
 export function getDeviceName(): string {
+  return browserDeviceName() + (isInstalledApp() ? ' (app)' : '');
+}
+
+function browserDeviceName(): string {
   const ua = navigator.userAgent;
   
   // Try to extract device name

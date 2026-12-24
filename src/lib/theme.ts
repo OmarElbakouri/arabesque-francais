@@ -16,6 +16,14 @@ export function getTheme(): Theme {
 /** Puts the saved theme on <body>; called once at startup, before the first render, so there is no flash. */
 export function applyTheme() {
   document.body.classList.toggle('brand-dark', getTheme() === 'dark');
+  syncThemeColor();
+}
+
+/** Colour of the phone's status bar: the page background (dark only on pages with the brand look, see above). */
+export function syncThemeColor() {
+  const { classList } = document.body;
+  const dark = classList.contains('brand') && classList.contains('brand-dark');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#141d28' : '#fff8ee');
 }
 
 export function setTheme(theme: Theme) {

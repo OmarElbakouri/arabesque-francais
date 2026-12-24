@@ -37,7 +37,8 @@ api.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    if (error.response.status === 401) {
+    // Only when a login was sent: an anonymous visitor is never pushed to the login page
+    if (error.response.status === 401 && localStorage.getItem('jwt_token')) {
       // Token expired or invalid
       localStorage.removeItem('jwt_token');
       localStorage.removeItem('auth-storage');

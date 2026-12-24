@@ -8,6 +8,7 @@ import { courseService, CoursePublic, type CourseProgressDTO } from '@/services/
 import { useToast } from '@/hooks/use-toast';
 import { useAuthStore } from '@/stores/authStore';
 import { SecureImage } from '@/components/SecureImage';
+import { InstallBanner } from '@/components/InstallBanner';
 import { BrandPage, Pill, PressButton, pressClass } from '@/components/brand/brand';
 import { rise } from '@/pages/landing/motion';
 import { lastCourseId, presentationFor } from '@/pages/landing/data';
@@ -74,6 +75,8 @@ export default function Courses() {
   return (
     <BrandPage>
       <div dir="rtl" className="mx-auto max-w-6xl px-4 pb-20 pt-8 sm:px-5 sm:pt-12">
+        <InstallBanner />
+
         {/* Welcome */}
         <motion.div {...rise}>
           <h1 className="font-display text-3xl font-extrabold sm:text-4xl">

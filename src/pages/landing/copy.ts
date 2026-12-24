@@ -9,7 +9,7 @@ export const LANGS: { id: Lang; label: string }[] = [
 // Plan figures mirror the backend's AllowancePolicy (sessions / exercise sets, totals and per day) and current prices.
 export const COPY = {
   ar: {
-    nav: { courses: 'الدورات', pricing: 'الأسعار', faq: 'أسئلة', login: 'تسجيل الدخول', start: 'ابدأ مجانًا', myCourses: 'دوراتي', account: 'حسابي', logout: 'تسجيل الخروج' },
+    nav: { courses: 'الدورات', pricing: 'الأسعار', faq: 'أسئلة', login: 'تسجيل الدخول', start: 'ابدأ مجانًا', myCourses: 'دوراتي', account: 'حسابي', logout: 'تسجيل الخروج', install: 'ثبّت التطبيق' },
     hero: {
       badge: 'أستاذ ذكي يتكلّم معك',
       title1: 'تكلّم الإنجليزية والفرنسية',
@@ -70,7 +70,7 @@ export const COPY = {
     },
   },
   fr: {
-    nav: { courses: 'Cours', pricing: 'Tarifs', faq: 'FAQ', login: 'Connexion', start: 'Commencer', myCourses: 'Mes cours', account: 'Mon compte', logout: 'Se déconnecter' },
+    nav: { courses: 'Cours', pricing: 'Tarifs', faq: 'FAQ', login: 'Connexion', start: 'Commencer', myCourses: 'Mes cours', account: 'Mon compte', logout: 'Se déconnecter', install: "Installer l'application" },
     hero: {
       badge: 'Un professeur IA qui vous parle',
       title1: 'Parlez anglais et français',
@@ -131,7 +131,7 @@ export const COPY = {
     },
   },
   en: {
-    nav: { courses: 'Courses', pricing: 'Pricing', faq: 'FAQ', login: 'Log in', start: 'Start free', myCourses: 'My courses', account: 'My account', logout: 'Log out' },
+    nav: { courses: 'Courses', pricing: 'Pricing', faq: 'FAQ', login: 'Log in', start: 'Start free', myCourses: 'My courses', account: 'My account', logout: 'Log out', install: 'Install the app' },
     hero: {
       badge: 'An AI teacher that talks with you',
       title1: 'Speak English and French',
