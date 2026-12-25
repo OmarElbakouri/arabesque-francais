@@ -1,14 +1,14 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Crown, Check, Sparkles, Brain, Mic, MessageCircle, ArrowRight, Infinity as InfinityIcon, Wallet, BookOpen } from "lucide-react";
-import ribBcp from "@/assets/rib-bcp.png";
-import ribAttijariwafa from "@/assets/rib-attijariwafa.png";
 import api from "@/lib/api";
 import { useAuthStore } from "@/stores/authStore";
 import { BrandPage, pressClass } from "@/components/brand/brand";
 import { COPY } from "@/pages/landing/copy";
 import { rise } from "@/pages/landing/motion";
+import { BankAccounts, CashAgencies, PLAN_AR, RequestStatus, TransferForm } from "@/components/BankTransfer";
+import { paymentRequestService, type PaymentRequestState, type PlanKey } from "@/services/paymentRequestService";
 
 const DEFAULT_WHATSAPP = "212657507364";
 
@@ -43,10 +43,43 @@ export default function PremiumPlans() {
         fetchCommercialWhatsApp();
     }, []);
 
+    // Bank transfer request. Null while loading or if the call fails: the page then falls back to WhatsApp.
+    const [request, setRequest] = useState<PaymentRequestState | null>(null);
+    const [chosen, setChosen] = useState<PlanKey>("NORMAL");
+    const [formOpen, setFormOpen] = useState(false);
+    const top = useRef<HTMLDivElement>(null);
+    const transfer = useRef<HTMLElement>(null);
+
+    const loadRequest = useCallback(async () => {
+        try {
+            const next = await paymentRequestService.current();
+            setRequest(next);
+            if (next.currentPlan !== (useAuthStore.getState().user?.plan || "FREE")) useAuthStore.getState().fetchUserPlan();
+        } catch (error) {
+            console.error("Failed to load the payment request:", error);
+        }
+    }, []);
+    const waiting = request?.state === "PENDING";
+    useEffect(() => {
+        loadRequest();
+        const onVisible = () => { if (document.visibilityState === "visible") loadRequest(); };
+        document.addEventListener("visibilitychange", onVisible);
+        // While a request is being checked, show the answer without a reload
+        const timer = waiting ? window.setInterval(onVisible, 60_000) : undefined;
+        return () => { document.removeEventListener("visibilitychange", onVisible); window.clearInterval(timer); };
+    }, [loadRequest, waiting]);
+
+    const goToTransfer = (key: PlanKey, open = false) => {
+        setChosen(key);
+        if (open) setFormOpen(true);
+        transfer.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    const canSubmit = !!request?.canSubmit;
+
     const wa = (text?: string) => `https://wa.me/${whatsappNumber}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
     const cards = [
-        { key: "NORMAL", p: NORMAL, best: false, href: wa("مرحبا، أريد الاشتراك في الباقة العادية (1000 درهم)"), cta: "ابدأ الآن بـ 1000 درهم" },
-        { key: "VIP", p: VIP, best: true, href: wa("مرحبا، أريد الاشتراك في باقة VIP (1500 درهم)"), cta: "انضم لـ VIP بـ 1500 درهم" },
+        { key: "NORMAL" as const, p: NORMAL, best: false, href: wa("مرحبا، أريد الاشتراك في الباقة العادية (1000 درهم)"), cta: "ابدأ الآن بـ 1000 درهم" },
+        { key: "VIP" as const, p: VIP, best: true, href: wa("مرحبا، أريد الاشتراك في باقة VIP (1500 درهم)"), cta: "انضم لـ VIP بـ 1500 درهم" },
     ];
     const why = [
         { icon: Brain, tone: "bg-[var(--brand-soft)] text-[var(--brand)]", title: "المساعد الذكي", text: "احصل على إجابات فورية لأسئلتك حول القواعد والمفردات في أي وقت 24/7" },
@@ -57,7 +90,7 @@ export default function PremiumPlans() {
 
     return (
         <BrandPage>
-            <div dir="rtl" className="mx-auto max-w-5xl px-4 sm:px-5 pb-16">
+            <div ref={top} dir="rtl" className="mx-auto max-w-5xl px-4 sm:px-5 pb-16">
                 <div className="pt-6">
                     <button type="button" onClick={() => navigate(-1)} className={pressClass("white", "sm")}>
                         <ArrowRight className="h-4 w-4" />
@@ -86,6 +119,8 @@ export default function PremiumPlans() {
                         ))}
                     </div>
                 </section>
+
+                {request && <RequestStatus request={request} onResend={() => goToTransfer(request.planName ?? "NORMAL", true)} />}
 
                 {/* Plans */}
                 <section className="grid items-start gap-5 md:grid-cols-2 max-w-4xl mx-auto">
@@ -120,14 +155,50 @@ export default function PremiumPlans() {
                                         </li>
                                     ))}
                                 </ul>
-                                <a href={href} target="_blank" rel="noopener noreferrer"
-                                    className={`${pressClass(best ? "gold" : "white", "md")} mt-8 w-full py-3.5`}>
-                                    {best ? <Crown className="h-5 w-5" /> : <MessageCircle className="h-5 w-5" />}
-                                    {cta}
-                                </a>
+                                {canSubmit ? (
+                                    <>
+                                        <button type="button" onClick={() => goToTransfer(key)}
+                                            className={`${pressClass(best ? "gold" : "white", "md")} mt-8 w-full py-3.5`}>
+                                            {best ? <Crown className="h-5 w-5" /> : <Wallet className="h-5 w-5" />}
+                                            {cta}
+                                        </button>
+                                        <a href={href} target="_blank" rel="noopener noreferrer"
+                                            className={`mt-4 flex items-center justify-center gap-1.5 text-sm font-semibold hover:underline ${best ? "text-white/80" : "text-[var(--ink-soft)]"}`}>
+                                            <MessageCircle className="h-4 w-4" />
+                                            أو تواصل معنا عبر واتساب
+                                        </a>
+                                    </>
+                                ) : !waiting && plan !== key && plan !== "VIP" && (
+                                    <a href={href} target="_blank" rel="noopener noreferrer"
+                                        className={`${pressClass(best ? "gold" : "white", "md")} mt-8 w-full py-3.5`}>
+                                        {best ? <Crown className="h-5 w-5" /> : <MessageCircle className="h-5 w-5" />}
+                                        {cta}
+                                    </a>
+                                )}
                             </motion.div>
                         );
                     })}
+                </section>
+
+                {/* Where to send the money */}
+                <section ref={transfer} className="mt-20 scroll-mt-24">
+                    <div className="text-center mb-10">
+                        <h2 className="font-display text-3xl md:text-4xl font-bold">معلومات <span className="text-[var(--gold-deep)]">الدفع</span></h2>
+                        <p className="mt-3 text-[var(--ink-soft)] max-w-2xl mx-auto">اختر الطريقة التي تناسبك: تحويل بنكي، أو إرسال المبلغ نقداً عبر كاش بلوس أو وفاكاش</p>
+                        {canSubmit && request && (
+                            <p className="mt-4 inline-block rounded-full bg-[var(--gold-soft)] px-5 py-2 font-bold">
+                                {PLAN_AR[chosen]}: {Number(request.prices[chosen])} {PRICING.currency}
+                            </p>
+                        )}
+                    </div>
+                    <h3 className="mb-4 font-display text-xl font-bold">تحويل بنكي</h3>
+                    <BankAccounts />
+                    <h3 className="mb-4 mt-10 font-display text-xl font-bold">إرسال نقدي عبر وكالة</h3>
+                    <CashAgencies />
+                    {canSubmit && request && (
+                        <TransferForm plan={chosen} onPlan={setChosen} prices={request.prices} open={formOpen} onOpen={() => setFormOpen(true)}
+                            onSent={next => { setRequest(next); setFormOpen(false); top.current?.scrollIntoView({ behavior: "smooth" }); }} />
+                    )}
                 </section>
 
                 {/* Why VIP */}
@@ -146,24 +217,6 @@ export default function PremiumPlans() {
                                 <p className="text-[var(--ink-soft)] text-[15px]">{text}</p>
                             </div>
                         ))}
-                    </div>
-                </section>
-
-                {/* Bank details */}
-                <section className="mt-20">
-                    <div className="text-center mb-10">
-                        <h2 className="font-display text-3xl md:text-4xl font-bold">معلومات <span className="text-[var(--gold-deep)]">الدفع البنكي</span></h2>
-                        <p className="mt-3 text-[var(--ink-soft)] max-w-2xl mx-auto">يمكنك إرسال الدفع إلى أحد الحسابين البنكيين التاليين</p>
-                    </div>
-                    <div className="grid gap-5 md:grid-cols-2">
-                        <div className="rounded-[28px] bg-white p-5 ring-1 ring-black/5">
-                            <h3 className="font-bold mb-4 text-center">banque populaire</h3>
-                            <img src={ribBcp} alt="RIB BCP" className="w-full rounded-2xl" />
-                        </div>
-                        <div className="rounded-[28px] bg-white p-5 ring-1 ring-black/5">
-                            <h3 className="font-bold mb-4 text-center">CIH</h3>
-                            <img src={ribAttijariwafa} alt="RIB Attijariwafa" className="w-full rounded-2xl" />
-                        </div>
                     </div>
                 </section>
 

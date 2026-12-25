@@ -14,6 +14,7 @@ import {
 import { DollarSign, CheckCircle, Clock, Users as UsersIcon, Trash2, Eye, BarChart3 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { getPayments, getPaymentStatistics, markPaymentAsPending, getPromoUsers, createPayment, deletePayment, getUsersProgression } from '@/services/commercialService';
+import { PLAN_PRICES } from '@/lib/paymentConstants';
 import { uploadToCloudinary } from '@/services/cloudinaryService';
 import { Upload, Image as ImageIcon } from 'lucide-react';
 
@@ -24,10 +25,11 @@ interface Payment {
   userEmail: string;
   planName: string;
   amount: number;
-  status: 'PENDING' | 'VALIDATED' | 'REJECTED' | 'CANCELLED';
+  status: 'PENDING' | 'ACCEPTE' | 'REFUSE' | 'VALIDATED' | 'REJECTED' | 'CANCELLED';
   paymentMethod: 'BANK_TRANSFER' | 'CASH' | 'CHECK' | 'MOBILE';
   reference: string;
   paidAt: string | null;
+  submittedByStudent?: boolean | null; // demande envoyée par l'étudiant : gérée par l'admin
   createdByAdmin?: boolean; // true si le paiement a été créé par l'admin
 }
 
@@ -98,7 +100,7 @@ const CommercialDashboard = () => {
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
   const [formData, setFormData] = useState<CreatePaymentForm>({
     planName: 'NORMAL',
-    amount: 350,
+    amount: PLAN_PRICES.NORMAL,
     paymentMethod: 'VIREMENT',
     paymentDate: new Date().toISOString().slice(0, 16),
     status: 'EN_ATTENTE'
@@ -238,15 +240,6 @@ const CommercialDashboard = () => {
       return false;
     }
 
-    if (!form.status || !["EN_ATTENTE", "VALIDE", "REJETE"].includes(form.status)) {
-      toast({
-        variant: 'destructive',
-        title: 'Erreur',
-        description: 'Statut invalide'
-      });
-      return false;
-    }
-
     return true;
   };
 
@@ -291,12 +284,12 @@ const CommercialDashboard = () => {
       await createPayment(selectedUserId, paymentData);
       toast({
         title: 'Succès',
-        description: "Paiement créé avec succès!"
+        description: "Paiement envoyé à l'administrateur pour validation"
       });
       setIsCreateModalOpen(false);
       setFormData({
         planName: 'NORMAL',
-        amount: 350,
+        amount: PLAN_PRICES.NORMAL,
         paymentMethod: 'VIREMENT',
         paymentDate: new Date().toISOString().slice(0, 16),
         status: 'EN_ATTENTE'
@@ -353,7 +346,7 @@ const CommercialDashboard = () => {
     setSelectedUserId(userId);
     setFormData({
       planName: 'NORMAL',
-      amount: 350,
+      amount: PLAN_PRICES.NORMAL,
       paymentMethod: 'VIREMENT',
       paymentDate: new Date().toISOString().slice(0, 16),
       status: 'EN_ATTENTE'
@@ -417,6 +410,9 @@ const CommercialDashboard = () => {
       setLoading(false);
     }
   };
+
+  // Accepted payments and the students' own requests can only be changed by an admin (the server refuses too)
+  const isAdminOnly = (p: Payment) => p.status === 'ACCEPTE' || p.status === 'VALIDATED' || !!p.submittedByStudent;
 
   const getStatusLabel = (status: string) => {
     const labels: Record<string, string> = {
@@ -602,7 +598,7 @@ const CommercialDashboard = () => {
                             variant="outline"
                             size="sm"
                             onClick={() => handleMarkPending(payment.id || payment.paymentId)}
-                            disabled={loading || payment.status === 'PENDING'}
+                            disabled={loading || payment.status === 'PENDING' || isAdminOnly(payment)}
                           >
                             Marquer en attente
                           </Button>
@@ -610,7 +606,7 @@ const CommercialDashboard = () => {
                             variant="ghost"
                             size="sm"
                             onClick={() => handleDeletePayment(payment.id || payment.paymentId)}
-                            disabled={loading}
+                            disabled={loading || isAdminOnly(payment)}
                           >
                             <Trash2 className="h-4 w-4 text-red-500" />
                           </Button>
@@ -840,7 +836,7 @@ const CommercialDashboard = () => {
               <select
                 className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                 value={formData.planName}
-                onChange={(e) => setFormData({ ...formData, planName: e.target.value })}
+                onChange={(e) => setFormData({ ...formData, planName: e.target.value, amount: PLAN_PRICES[e.target.value] })}
                 required
               >
                 <option value="NORMAL">Normal</option>
@@ -889,20 +885,9 @@ const CommercialDashboard = () => {
               />
             </div>
 
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Statut <span className="text-red-500">*</span></label>
-              <select
-                className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-                value={formData.status}
-                onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                required
-              >
-                <option value="EN_ATTENTE">En attente</option>
-                <option value="VALIDE">Validé</option>
-                <option value="REJETE">Rejeté</option>
-              </select>
-              <p className="text-xs text-muted-foreground">Statut par défaut : "EN_ATTENTE"</p>
-            </div>
+            <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">
+              Le paiement sera envoyé à l'administrateur, qui le vérifie puis active le plan.
+            </p>
 
             {/* Photo de preuve de paiement */}
             <div className="space-y-2">

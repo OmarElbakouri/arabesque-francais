@@ -29,7 +29,8 @@ import {
 } from '@/components/ui/select';
 import { Search, Edit, CheckCircle, XCircle, Clock, DollarSign, Users, Trash2, Eye, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { adminService } from '@/services/adminService';
+import { PAYMENTS_CHANGED, adminService } from '@/services/adminService';
+import PaymentQueue from './PaymentQueue';
 import {
   PAYMENT_STATUS_MAP,
   PAYMENT_METHOD_MAP,
@@ -54,6 +55,7 @@ interface User {
   creditBalance: number;
   createdAt: string;
   paidAt?: string;
+  hasReceipt?: boolean; // reçu privé envoyé par l'étudiant
   receiptUrl?: string; // URL de la photo de preuve de paiement
 }
 
@@ -106,7 +108,9 @@ export default function AdminPayments() {
     monthlyRevenue: 0
   });
   const [receiptDialogOpen, setReceiptDialogOpen] = useState(false);
-  const [selectedReceipt, setSelectedReceipt] = useState<{ url: string; userName: string } | null>(null);
+  const [selectedReceipt, setSelectedReceipt] = useState<{ url: string; userName: string; pdf?: boolean } | null>(null);
+
+  const [queueKey, setQueueKey] = useState(0); // reloads the queue after an edit or a deletion below
 
   const loadUsers = async () => {
     try {
@@ -146,6 +150,7 @@ export default function AdminPayments() {
           createdAt: payment.date,
           paidAt: payment.paidAt,
           receiptUrl: payment.receiptUrl,
+          hasReceipt: payment.hasReceipt,
         } as User;
       });
 
@@ -175,6 +180,24 @@ export default function AdminPayments() {
     }
   };
 
+  const openReceipt = async (user: User) => {
+    const userName = user.fullName || 'Utilisateur';
+    try {
+      if (user.hasReceipt) {
+        const blob = await adminService.getPaymentReceipt(user.paymentId);
+        setSelectedReceipt({ url: URL.createObjectURL(blob), userName, pdf: blob.type === 'application/pdf' });
+      } else {
+        setSelectedReceipt({ url: user.receiptUrl!, userName });
+      }
+      setReceiptDialogOpen(true);
+    } catch {
+      toast({ title: 'Erreur', description: "Impossible d'ouvrir le reçu", variant: 'destructive' });
+    }
+  };
+  useEffect(() => () => {
+    if (selectedReceipt?.url.startsWith('blob:')) URL.revokeObjectURL(selectedReceipt.url);
+  }, [selectedReceipt]);
+
   const handleDelete = async (paymentId: number) => {
     if (!window.confirm('Êtes-vous sûr de vouloir supprimer ce paiement ?')) return;
 
@@ -184,6 +207,8 @@ export default function AdminPayments() {
         title: 'Succès',
         description: 'Paiement supprimé avec succès'
       });
+      window.dispatchEvent(new Event(PAYMENTS_CHANGED));
+      setQueueKey(k => k + 1);
       loadUsers();
       loadStatistics();
     } catch (error) {
@@ -308,6 +333,9 @@ export default function AdminPayments() {
 
       setEditDialogOpen(false);
       setEditingUser(null);
+      window.dispatchEvent(new Event(PAYMENTS_CHANGED));
+      setQueueKey(k => k + 1);
+      loadStatistics();
 
       // ⚠️ IMPORTANT : Rafraîchir TOUTE la liste depuis le serveur
       console.log('🔄 Rafraîchissement des données...');
@@ -327,7 +355,7 @@ export default function AdminPayments() {
 
       toast({
         title: 'Erreur',
-        description: 'Impossible de mettre à jour les informations',
+        description: (error as any)?.response?.data?.message || 'Impossible de mettre à jour les informations',
         variant: 'destructive',
       });
     } finally {
@@ -419,6 +447,8 @@ export default function AdminPayments() {
           <p className="text-gray-500 mt-1 text-sm sm:text-base">Gérer les statuts et méthodes de paiement des utilisateurs NORMAL et VIP</p>
         </div>
       </div>
+
+      <PaymentQueue key={queueKey} onDone={() => { loadUsers(); loadStatistics(); }} />
 
       {/* Stats Cards */}
       {loading ? (
@@ -608,17 +638,11 @@ export default function AdminPayments() {
                         </TableCell>
                         <TableCell className="text-right">
                           <div className="flex gap-2 justify-end flex-wrap">
-                            {user.receiptUrl && (
+                            {(user.receiptUrl || user.hasReceipt) && (
                               <Button
                                 size="sm"
                                 variant="secondary"
-                                onClick={() => {
-                                  setSelectedReceipt({
-                                    url: user.receiptUrl!,
-                                    userName: user.fullName || 'Utilisateur'
-                                  });
-                                  setReceiptDialogOpen(true);
-                                }}
+                                onClick={() => openReceipt(user)}
                               >
                                 <Eye className="mr-2 h-4 w-4" />
                                 Preuve
@@ -814,7 +838,8 @@ export default function AdminPayments() {
             </DialogDescription>
           </DialogHeader>
           <div className="py-4 flex justify-center">
-            {selectedReceipt?.url && (
+            {selectedReceipt?.pdf && <iframe title="Preuve de paiement" src={selectedReceipt.url} className="h-[60vh] w-full rounded-lg border" />}
+            {selectedReceipt?.url && !selectedReceipt.pdf && (
               <img
                 src={selectedReceipt.url}
                 alt="Preuve de paiement"

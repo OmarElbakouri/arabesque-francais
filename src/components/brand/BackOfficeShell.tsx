@@ -4,7 +4,7 @@ import { LogOut, Menu, X } from 'lucide-react';
 import logoImg from '@/assets/logo.jpg';
 import { ThemeToggle, useBrandBody } from './brand';
 
-export type BackOfficeNavItem = { icon: ComponentType<{ className?: string }>; label: string; path: string; exact?: boolean };
+export type BackOfficeNavItem = { icon: ComponentType<{ className?: string }>; label: string; path: string; exact?: boolean; badge?: number };
 
 /**
  * Shell of the admin and commercial back-offices: the brand palette (and its dark mode) in a compact, left-to-right
@@ -72,6 +72,9 @@ export default function BackOfficeShell({ title, subtitle, role, navItems, user,
                   : 'text-[var(--ink-soft)] hover:bg-[var(--cream)] hover:text-[var(--ink)]'}`}>
                 <item.icon className="h-[18px] w-[18px] shrink-0" />
                 <span className="truncate">{item.label}</span>
+                {!!item.badge && (
+                  <span aria-label={`${item.badge} en attente`} className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-[var(--coral)] px-1.5 text-[11px] font-bold text-white">{item.badge}</span>
+                )}
               </Link>
             );
           })}

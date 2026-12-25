@@ -29,9 +29,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Search, Plus, Edit, Trash2, CheckCircle, XCircle, Clock, DollarSign, Users, UserPlus, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Search, Plus, Edit, Trash2, CheckCircle, XCircle, Clock, Users, UserPlus, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { PLAN_PRICES } from '@/lib/paymentConstants';
 import { adminService } from '@/services/adminService';
 
 // Mapping for payment methods (EN -> FR display)
@@ -111,13 +111,12 @@ export default function AdminDirectPayments() {
   const [selectedUserId, setSelectedUserId] = useState<string>('');
   const [userSearchTerm, setUserSearchTerm] = useState(''); // Search for users by email/phone
   const [newPlanName, setNewPlanName] = useState<'NORMAL' | 'VIP'>('NORMAL');
-  const [newAmount, setNewAmount] = useState<number>(0);
+  const [newAmount, setNewAmount] = useState<number>(PLAN_PRICES.NORMAL);
   const [newPaymentMethod, setNewPaymentMethod] = useState<'TRANSFER' | 'CASH' | 'CHECK' | 'MOBILE'>('TRANSFER');
   const [newStatus, setNewStatus] = useState<'PENDING' | 'ACCEPTE'>('PENDING');
   const [newReference, setNewReference] = useState('');
   const [newNotes, setNewNotes] = useState('');
   const [newPaidAt, setNewPaidAt] = useState('');
-  const [activateSubscription, setActivateSubscription] = useState(false);
   const [creating, setCreating] = useState(false);
 
   // Server-side filtered users (loaded via debounced search)
@@ -135,7 +134,6 @@ export default function AdminDirectPayments() {
   const [editReference, setEditReference] = useState('');
   const [editNotes, setEditNotes] = useState('');
   const [editPaidAt, setEditPaidAt] = useState('');
-  const [editActivateSubscription, setEditActivateSubscription] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const loadPayments = async () => {
@@ -262,7 +260,7 @@ export default function AdminDirectPayments() {
         transactionReference: newReference || undefined,
         adminNotes: newNotes || undefined,
         paidAt: newPaidAt ? new Date(newPaidAt).toISOString() : undefined,
-        activateSubscription: activateSubscription,
+        activateSubscription: true,
       });
 
       toast({
@@ -289,13 +287,12 @@ export default function AdminDirectPayments() {
   const resetCreateForm = () => {
     setSelectedUserId('');
     setNewPlanName('NORMAL');
-    setNewAmount(0);
+    setNewAmount(PLAN_PRICES.NORMAL);
     setNewPaymentMethod('TRANSFER');
     setNewStatus('PENDING');
     setNewReference('');
     setNewNotes('');
     setNewPaidAt('');
-    setActivateSubscription(false);
   };
 
   const handleEditClick = (payment: DirectPayment) => {
@@ -312,7 +309,6 @@ export default function AdminDirectPayments() {
     } else {
       setEditPaidAt('');
     }
-    setEditActivateSubscription(false);
     setEditDialogOpen(true);
   };
 
@@ -329,7 +325,7 @@ export default function AdminDirectPayments() {
         transactionReference: editReference || undefined,
         adminNotes: editNotes || undefined,
         paidAt: editPaidAt ? new Date(editPaidAt).toISOString() : undefined,
-        activateSubscription: editActivateSubscription,
+        activateSubscription: true,
       });
 
       toast({
@@ -445,7 +441,7 @@ export default function AdminDirectPayments() {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
@@ -483,20 +479,6 @@ export default function AdminDirectPayments() {
               <div>
                 <p className="text-sm text-muted-foreground">Acceptés</p>
                 <p className="text-2xl font-bold">{stats.acceptedCount}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-primary/10">
-                <DollarSign className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground">Revenus totaux</p>
-                <p className="text-2xl font-bold">{formatCurrency(stats.totalRevenue)}</p>
               </div>
             </div>
           </CardContent>
@@ -710,7 +692,7 @@ export default function AdminDirectPayments() {
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>Plan *</Label>
-                <Select value={newPlanName} onValueChange={(v) => setNewPlanName(v as 'NORMAL' | 'VIP')}>
+                <Select value={newPlanName} onValueChange={(v) => { setNewPlanName(v as 'NORMAL' | 'VIP'); setNewAmount(PLAN_PRICES[v]); }}>
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
@@ -792,14 +774,7 @@ export default function AdminDirectPayments() {
 
             {newStatus === 'ACCEPTE' && (
               <div className="flex items-center space-x-2 p-3 bg-green-50 rounded-lg border border-green-200">
-                <Checkbox
-                  id="activateSubscription"
-                  checked={activateSubscription}
-                  onCheckedChange={(checked) => setActivateSubscription(!!checked)}
-                />
-                <Label htmlFor="activateSubscription" className="text-green-700 cursor-pointer">
-                  Activer immédiatement l'abonnement de l'utilisateur
-                </Label>
+                <p className="text-sm text-green-700">L'abonnement de l'utilisateur sera activé immédiatement.</p>
               </div>
             )}
           </div>
@@ -912,14 +887,7 @@ export default function AdminDirectPayments() {
 
             {editStatus === 'ACCEPTE' && editingPayment?.status !== 'ACCEPTE' && (
               <div className="flex items-center space-x-2 p-3 bg-green-50 rounded-lg border border-green-200">
-                <Checkbox
-                  id="editActivateSubscription"
-                  checked={editActivateSubscription}
-                  onCheckedChange={(checked) => setEditActivateSubscription(!!checked)}
-                />
-                <Label htmlFor="editActivateSubscription" className="text-green-700 cursor-pointer">
-                  Activer l'abonnement de l'utilisateur
-                </Label>
+                <p className="text-sm text-green-700">L'abonnement de l'utilisateur sera activé immédiatement.</p>
               </div>
             )}
           </div>

@@ -1,6 +1,27 @@
 import api from '@/lib/api';
 
 // Admin service for all admin API calls
+/** Fired after a decision, so the menu badge updates at once. */
+export const PAYMENTS_CHANGED = 'payments-changed';
+
+export interface QueuedPayment {
+  id: number;
+  userEmail: string;
+  userName?: string;
+  userPhone?: string;
+  commercialName?: string;
+  planName: string;
+  amount: number;
+  paymentMethod: string;
+  bank?: string | null;
+  date: string;
+  waitingHours: number;
+  submittedByStudent?: boolean | null;
+  hasReceipt: boolean;
+  receiptUrl?: string | null;
+  duplicateReceipt?: string | null;
+}
+
 export const adminService = {
   // Dashboard
   getDashboardStats: async () => {
@@ -225,6 +246,19 @@ export const adminService = {
   getPaymentById: async (id: string) => {
     const response = await api.get(`/admin/payments/${id}`);
     return response.data;
+  },
+
+  getPaymentQueue: async (): Promise<QueuedPayment[]> => (await api.get('/admin/payments/queue')).data.data,
+
+  countPaymentQueue: async (): Promise<number> => (await api.get('/admin/payments/queue/count')).data.data,
+
+  getPaymentReceipt: async (id: number): Promise<Blob> =>
+    (await api.get(`/admin/payments/${id}/receipt`, { responseType: 'blob' })).data,
+
+  acceptPayment: async (id: number) => { await api.post('/admin/payments/validate', { paymentId: id, status: 'ACCEPTE' }); },
+
+  refusePayment: async (id: number, reason: string) => {
+    await api.post('/admin/payments/validate', { paymentId: id, status: 'REFUSE', adminNotes: reason });
   },
 
   validatePayment: async (data: { paymentId: string; status: string; adminNotes: string }) => {

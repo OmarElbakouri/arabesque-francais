@@ -1,3 +1,6 @@
+// Prix des plans en DH, pour pré-remplir les formulaires (même valeurs que le site et le backend)
+export const PLAN_PRICES: Record<string, number> = { NORMAL: 1000, VIP: 1500 };
+
 // Mapping des statuts de paiement (Frontend FR → Backend EN)
 // Note: Le backend utilise maintenant ACCEPTE/REFUSE directement (plus de VALIDATED/REJECTED legacy)
 export const PAYMENT_STATUS_MAP: { [key: string]: string } = {

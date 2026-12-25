@@ -224,11 +224,12 @@ export const useAuthStore = create<AuthState>()(
               plan = 'FREE';
             }
 
-            console.log('Fetched plan from API:', planData.planName, '-> mapped to:', plan);
-
-            set((state) => ({
-              user: state.user ? { ...state.user, plan } : null,
-            }));
+            // Called each time the student comes back to the site: only a real change re-renders the pages
+            if (get().user && get().user!.plan !== plan) {
+              set((state) => ({
+                user: state.user ? { ...state.user, plan } : null,
+              }));
+            }
 
             // Also update localStorage
             localStorage.setItem('plan', plan);
