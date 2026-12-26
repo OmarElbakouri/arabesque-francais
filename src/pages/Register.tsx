@@ -1,3 +1,4 @@
+import { convertFreeLesson } from '@/lib/guest';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -37,6 +38,9 @@ export default function Register() {
       // Came from the English landing (/english): English courses only
       const courseTrack = signupTrack();
       if (courseTrack) payload.courseTrack = courseTrack;
+
+      const triedFreeLesson = convertFreeLesson();
+      if (triedFreeLesson) payload.fromFreeLesson = true;
 
       await registerUser(payload);
       // Naviguer directement vers le test d'orientation pour éviter la page blanche

@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { clearGuest, guestToken, onFreeLesson } from '@/lib/guest';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://bclt-academy-backend.onrender.com/api';
 
@@ -14,7 +15,8 @@ export const api = axios.create({
 // Request interceptor to add JWT token
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('jwt_token');
+    // The free lesson page never uses a login: signed-in students are sent to their own lesson page
+    const token = onFreeLesson() ? guestToken() : localStorage.getItem('jwt_token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -34,6 +36,11 @@ api.interceptors.response.use(
       console.error('[API] Network error — backend may be unreachable:', error.message);
       // Attach a user-friendly message for components to use
       error.userMessage = 'Le serveur est temporairement indisponible. Veuillez réessayer.';
+      return Promise.reject(error);
+    }
+
+    if (error.response.status === 401 && onFreeLesson()) {
+      clearGuest();
       return Promise.reject(error);
     }
 

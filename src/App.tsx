@@ -29,6 +29,7 @@ const Blog = lazy(() => import("./pages/Blog"));
 const FAQ = lazy(() => import("./pages/FAQ"));
 const PremiumPlans = lazy(() => import("./pages/PremiumPlans"));
 const DevicesPage = lazy(() => import("./pages/Devices"));
+const FreeLesson = lazy(() => import("./pages/FreeLesson"));
 const Install = lazy(() => import("./pages/Install"));
 const AppStart = lazy(() => import("./pages/AppStart"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -79,6 +80,7 @@ const App = () => (
           <Route path="/home" element={<Navigate to="/" replace />} />
           <Route path="/landing-preview" element={<Navigate to="/" replace />} />
           <Route path="/install" element={<Install />} />
+          <Route path="/free-lesson" element={<FreeLesson />} />
           <Route path="/app" element={<AppStart />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />

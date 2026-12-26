@@ -21,6 +21,7 @@ export const COPY = {
     },
     demo: { live: 'عرض مباشر', soundOn: 'شغّل الصوت', soundOff: 'كتم الصوت', you: 'أنت', listening: 'يستمع…', pick: 'لغة العرض' },
     badge: 'تصحيح فوري بالعربية',
+    freeLesson: { cta: 'جرّب درسًا مجانًا', title: 'درس كامل مجاني، بدون تسجيل', sub: 'شاهد درس être و avoir، حلّ التمارين، وتكلّم 5 دقائق مع الأستاذ أنس.', points: ['فيديوهان مع الشرح', 'تمارين مع تصحيح فوري', 'محادثة مع الأستاذ أنس'] },
     how: {
       title: 'كيف تتعلّم معنا؟',
       steps: [
@@ -88,6 +89,7 @@ export const COPY = {
     },
     demo: { live: 'Démo en direct', soundOn: 'Activer le son', soundOff: 'Couper le son', you: 'Vous', listening: 'Écoute…', pick: 'Langue de la démo' },
     badge: 'Corrections expliquées en arabe',
+    freeLesson: { cta: 'Essayer une leçon gratuite', title: 'Une leçon complète, sans inscription', sub: 'Regardez la leçon être et avoir, faites les exercices et parlez 5 minutes avec le professeur Anas.', points: ['2 vidéos expliquées', 'Exercices corrigés aussitôt', 'Conversation avec Anas'] },
     how: {
       title: 'Comment ça marche ?',
       steps: [
@@ -155,6 +157,7 @@ export const COPY = {
     },
     demo: { live: 'Live demo', soundOn: 'Turn sound on', soundOff: 'Mute', you: 'You', listening: 'Listening…', pick: 'Demo language' },
     badge: 'Corrections explained in Arabic',
+    freeLesson: { cta: 'Try a free lesson', title: 'A full lesson, no sign-up', sub: 'Watch the être and avoir lesson, do the exercises and talk with Professor Anas for 5 minutes.', points: ['2 explained videos', 'Exercises marked instantly', 'A chat with Professor Anas'] },
     how: {
       title: 'How it works',
       steps: [

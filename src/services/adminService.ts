@@ -248,6 +248,10 @@ export const adminService = {
     return response.data;
   },
 
+  /** Visitors of the public free lesson over the last days. */
+  getFreeLessonStats: async (): Promise<{ days: number; opens: number; exercises: number; professor: number; signups: number }> =>
+    (await api.get('/admin/dashboard/free-lesson')).data.data,
+
   getPaymentQueue: async (): Promise<QueuedPayment[]> => (await api.get('/admin/payments/queue')).data.data,
 
   countPaymentQueue: async (): Promise<number> => (await api.get('/admin/payments/queue/count')).data.data,

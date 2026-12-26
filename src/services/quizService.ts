@@ -1,12 +1,12 @@
 import api from '@/lib/api';
-import { useAuthStore } from '@/stores/authStore';
+import { aiAccountId } from '@/lib/guest';
 import { clearQuizStartId, pendingQuizStartId, quizStartRequestId, quizStartScope } from '@/lib/quizStart';
 
 const QUIZ_START_TIMEOUT_MS = 90000;
 const startsInFlight = new Map<string, Promise<QuizSessionDTO>>();
 
 export function hasPendingQuizStart(thematicGroup: number, chapters?: number[]): boolean {
-  const accountId = useAuthStore.getState().user?.id;
+  const accountId = aiAccountId();
   return Boolean(accountId && pendingQuizStartId(quizStartScope(accountId, thematicGroup, chapters)));
 }
 
@@ -365,7 +365,7 @@ export async function startQuizSession(
     };
   }
 
-  const accountId = useAuthStore.getState().user?.id;
+  const accountId = aiAccountId();
   if (!accountId) throw new Error('Votre session a expiré. Veuillez vous reconnecter.');
   const scope = quizStartScope(accountId, thematicGroup, specificChapters);
   const flightKey = resumeSessionId ? `${scope}:resume:${resumeSessionId}` : scope;

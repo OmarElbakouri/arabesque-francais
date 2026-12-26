@@ -1,11 +1,11 @@
 import api from '@/lib/api';
-import { useAuthStore } from '@/stores/authStore';
+import { aiAccountId } from '@/lib/guest';
 
 type Pending = { path: string; body: Record<string, unknown>; requestId: string };
 const flights = new Map<string, Promise<any>>();
 const memory = new Map<string, Pending>();
 function key(feature: string): string {
-  const id = useAuthStore.getState().user?.id;
+  const id = aiAccountId();
   if (!id) throw new Error('Veuillez vous reconnecter.');
   return `bclt:ai-request:${id}:${feature}`;
 }

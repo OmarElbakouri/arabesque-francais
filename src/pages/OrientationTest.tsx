@@ -1,3 +1,4 @@
+import { afterLevelTest } from '@/lib/guest';
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -618,7 +619,7 @@ const OrientationTestScreens = () => {
 
     const orientationCompleted = sessionStorage.getItem('orientationCompleted');
     if (orientationCompleted === 'true') {
-      navigate('/courses', { state: { fromOrientationTest: true }, replace: true });
+      navigate(afterLevelTest(), { state: { fromOrientationTest: true }, replace: true });
       clearTimeout(safetyTimeout);
       return;
     }
@@ -630,7 +631,7 @@ const OrientationTestScreens = () => {
           sessionStorage.setItem('orientationCompleted', 'true');
           clearStored(PROFILE_PROGRESS_KEY);
           clearStored(LEVEL_ANSWERS_KEY);
-          navigate('/courses', { state: { fromOrientationTest: true }, replace: true });
+          navigate(afterLevelTest(), { state: { fromOrientationTest: true }, replace: true });
           return;
         }
         await resumeLevelTest(readStored<{ answers: Answers }>(PROFILE_PROGRESS_KEY)?.answers ?? answers);
@@ -849,7 +850,7 @@ const OrientationTestScreens = () => {
   };
 
   const handleContinue = () => {
-    navigate("/courses", { state: { fromOrientationTest: true }, replace: true });
+    navigate(afterLevelTest(), { state: { fromOrientationTest: true }, replace: true });
   };
 
   // Loading screen

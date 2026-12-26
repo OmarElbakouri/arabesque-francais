@@ -60,7 +60,10 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(true);
   const [activitiesLoading, setActivitiesLoading] = useState(true);
 
+  const [freeLesson, setFreeLesson] = useState<Awaited<ReturnType<typeof adminService.getFreeLessonStats>> | null>(null);
+
   useEffect(() => {
+    adminService.getFreeLessonStats().then(setFreeLesson).catch(() => { /* card only */ });
     loadDashboardStats();
     loadRecentActivities();
   }, []);
@@ -270,6 +273,17 @@ export default function AdminDashboard() {
           </CardContent>
         </Card>
       </div>
+
+      {freeLesson && (
+        <Card>
+          <CardHeader><CardTitle>Leçon gratuite, sans compte ({freeLesson.days} derniers jours)</CardTitle></CardHeader>
+          <CardContent className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            {([['Ouvertures', freeLesson.opens], ['Exercices faits', freeLesson.exercises], ['Conversations avec Anas', freeLesson.professor], ['Inscriptions ensuite', freeLesson.signups]] as const).map(([label, value]) => (
+              <div key={label}><p className="text-sm text-muted-foreground">{label}</p><p className="text-2xl font-bold">{value}</p></div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <Card className="lg:col-span-2">

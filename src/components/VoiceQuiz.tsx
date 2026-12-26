@@ -57,6 +57,8 @@ interface VoiceQuizProps {
   language?: string;
   chapterTitle?: string;
   thematicGroup?: number;
+  /** Visitor on the free lesson: one short session, then this invitation to sign up. */
+  guestCta?: React.ReactNode;
 }
 
 // The professor's video clips include the classroom, so the avatar always brings its own scene.
@@ -132,7 +134,7 @@ const VoiceOrb = ({ mode }: { mode: 'speaking' | 'listening' | 'processing' | 'i
   );
 };
 
-export default function VoiceQuiz({ chapterId, chapterTitle, thematicGroup: propThematicGroup, language }: VoiceQuizProps) {
+export default function VoiceQuiz({ chapterId, chapterTitle, thematicGroup: propThematicGroup, language, guestCta }: VoiceQuizProps) {
   // State
   const [state, setState] = useState<ConversationState>('start');
   const [isLoading, setIsLoading] = useState(false);
@@ -223,7 +225,8 @@ export default function VoiceQuiz({ chapterId, chapterTitle, thematicGroup: prop
     playerRef.current?.stop();
     if (isRecording) stopRecording();
     completed.current = true;
-    setError('Le temps de la session est écoulé. Vous pouvez consulter le bilan puis démarrer une nouvelle session.');
+    setError(guestCta ? 'انتهت محادثتك المجانية. أنشئ حسابًا مجانيًا لتواصل مع الأستاذ أنس.'
+      : 'Le temps de la session est écoulé. Vous pouvez consulter le bilan puis démarrer une nouvelle session.');
     setState('finished');
   }, [secondsLeft, session, state, isRecording, stopRecording]);
 
@@ -450,6 +453,8 @@ export default function VoiceQuiz({ chapterId, chapterTitle, thematicGroup: prop
 
   // --- Main Render ---
 
+  if (state === 'start' && guestCta && accessInfo && !accessInfo.canUse && !resumable) return <>{guestCta}</>;
+
   if (state === 'start') {
     return (
       <Card className="max-w-md mx-auto border-none shadow-xl bg-gradient-to-b from-background to-secondary/10">
@@ -471,7 +476,7 @@ export default function VoiceQuiz({ chapterId, chapterTitle, thematicGroup: prop
         </CardHeader>
         <CardContent className="space-y-6 pb-10">
           {/* Plan usage info */}
-          {!loadingAccess && accessInfo && (
+          {!guestCta && !loadingAccess && accessInfo && (
             <div className={`rounded-lg p-4 ${accessInfo.canUse ? 'bg-green-500/10 border border-green-500/30' : 'bg-orange-500/10 border border-orange-500/30'}`}>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -581,7 +586,7 @@ export default function VoiceQuiz({ chapterId, chapterTitle, thematicGroup: prop
             </Alert>
           )}
 
-          <div className="flex gap-4">
+          {guestCta ?? <div className="flex gap-4">
             <Button onClick={handleStart} variant="default" className="flex-1" disabled={isLoading} aria-busy={isLoading}>
               {isLoading
                 ? <><Loader2 className="mr-2 w-4 h-4 animate-spin" /> Démarrage…</>
@@ -590,7 +595,7 @@ export default function VoiceQuiz({ chapterId, chapterTitle, thematicGroup: prop
             <Button onClick={handleExit} variant="outline" className="flex-1" disabled={isLoading}>
               <LogOut className="mr-2 w-4 h-4" /> Quitter
             </Button>
-          </div>
+          </div>}
         </CardContent>
       </Card>
     );

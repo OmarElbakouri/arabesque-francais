@@ -47,6 +47,9 @@ interface ChapterQuizProps {
   thematicGroup?: number; // 1-6, defaults to 1 if not provided
   /** Course language ("en", "fr-ar", French otherwise): hints and tips follow its explanation direction. */
   language?: string;
+  /** Visitor on the free lesson: one set only, then this invitation to sign up. */
+  guestCta?: React.ReactNode;
+  onGuestDone?: () => void;
 }
 
 type QuizState = 'idle' | 'loading' | 'practice' | 'submitting' | 'results';
@@ -77,7 +80,7 @@ const questionTypeIcons: Record<QuestionType, React.ReactNode> = {
   REORGANISER_MOTS: <ArrowRight className="w-4 h-4" />
 };
 
-export default function ChapterQuiz({ chapterId, chapterTitle, thematicGroup = 1, language }: ChapterQuizProps) {
+export default function ChapterQuiz({ chapterId, chapterTitle, thematicGroup = 1, language, guestCta, onGuestDone }: ChapterQuizProps) {
   // Questions and answers are in the language learned (left-to-right); hints and tips follow the course.
   const explDir = explanationDir(language);
   const [state, setState] = useState<QuizState>('idle');
@@ -186,6 +189,7 @@ export default function ChapterQuiz({ chapterId, chapterTitle, thematicGroup = 1
       const result = await submitQuizAnswers(session.sessionId, answersArray, timeSpentSeconds);
       setResults(result);
       setState('results');
+      onGuestDone?.();
 
       // Celebrate good scores
       if (result.score >= 80) {
@@ -218,6 +222,8 @@ export default function ChapterQuiz({ chapterId, chapterTitle, thematicGroup = 1
   };
 
   // Render idle state
+  if (state === 'idle' && guestCta && accessInfo && !accessInfo.canUse && !canRecoverQuiz) return <>{guestCta}</>;
+
   if (state === 'idle') {
     return (
       <Card className="rounded-3xl border-[var(--line)] bg-gradient-to-br from-[color-mix(in_srgb,var(--brand-soft)_60%,transparent)] to-white">
@@ -233,7 +239,7 @@ export default function ChapterQuiz({ chapterId, chapterTitle, thematicGroup = 1
         </CardHeader>
         <CardContent className="space-y-6">
           {/* Plan usage info */}
-          {!loadingAccess && accessInfo && (
+          {!guestCta && !loadingAccess && accessInfo && (
             <div className={`rounded-lg p-4 ${accessInfo.canUse ? 'bg-green-500/10 border border-green-500/30' : 'bg-orange-500/10 border border-orange-500/30'}`}>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -469,12 +475,14 @@ export default function ChapterQuiz({ chapterId, chapterTitle, thematicGroup = 1
           </div>
 
           {/* Actions */}
-          <div className="flex gap-3">
-            <Button onClick={handleReset} variant="outline" className="flex-1">
-              <RotateCcw className="w-4 h-4 mr-2" />
-              Nouveau Quiz
-            </Button>
-          </div>
+          {guestCta ?? (
+            <div className="flex gap-3">
+              <Button onClick={handleReset} variant="outline" className="flex-1">
+                <RotateCcw className="w-4 h-4 mr-2" />
+                Nouveau Quiz
+              </Button>
+            </div>
+          )}
         </CardContent>
       </Card>
     );

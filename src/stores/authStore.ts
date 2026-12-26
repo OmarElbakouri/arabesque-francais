@@ -124,6 +124,8 @@ export const useAuthStore = create<AuthState>()(
             registerData.courseTrack = 'EN';
           }
 
+          if (data.fromFreeLesson) registerData.fromFreeLesson = true;
+
           // Ajouter le code promo s'il est fourni
           if (data.promoCode && data.promoCode.trim() !== '') {
             registerData.promoCode = data.promoCode.toUpperCase();

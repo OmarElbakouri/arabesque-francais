@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, BookOpenText, Check, Languages, Mic, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpenText, Check, Languages, Mic, Play, Sparkles, X } from 'lucide-react';
+import { FREE_LESSON_PATH } from '@/lib/guest';
 import logoImg from '@/assets/logo.jpg';
 import { useAuthStore } from '@/stores/authStore';
 import { Showcase } from './Showcase';
@@ -143,10 +144,17 @@ export default function Landing({ track: landing }: { track: Track }) {
                   <button onClick={() => openQuiz('hero')} className="btn-press inline-flex items-center gap-2 rounded-2xl bg-[var(--gold)] px-7 py-4 text-lg font-bold text-[var(--ink)]">
                     {t.hero.cta} <Arrow className="h-5 w-5" />
                   </button>
-                  <a href="#courses" style={{ ['--lip' as string]: '#e6dccd' }}
-                    className="btn-press rounded-2xl bg-white px-7 py-4 text-lg font-bold text-[var(--ink)] ring-1 ring-black/5">
-                    {t.hero.ctaAlt}
-                  </a>
+                  {landing === 'fr' ? (
+                    <Link to={FREE_LESSON_PATH} onClick={() => track('free_lesson_click', { from: 'hero' })} style={{ ['--lip' as string]: '#e6dccd' }}
+                      className="btn-press inline-flex items-center gap-2 rounded-2xl bg-white px-7 py-4 text-lg font-bold text-[var(--ink)] ring-1 ring-black/5">
+                      <Play className="h-5 w-5 text-[var(--gold-deep)]" />{t.freeLesson.cta}
+                    </Link>
+                  ) : (
+                    <a href="#courses" style={{ ['--lip' as string]: '#e6dccd' }}
+                      className="btn-press rounded-2xl bg-white px-7 py-4 text-lg font-bold text-[var(--ink)] ring-1 ring-black/5">
+                      {t.hero.ctaAlt}
+                    </a>
+                  )}
                 </div>
                 <ul className="mt-8 flex flex-wrap items-center justify-center gap-2 lg:justify-start">
                   {t.hero.stats(courses.length, Math.floor(totalLessons(courses) / 50) * 50).map((s, i) => (
@@ -163,6 +171,25 @@ export default function Landing({ track: landing }: { track: Track }) {
             </motion.div>
           </div>
         </section>
+
+        {/* One full lesson without an account (French only) */}
+        {landing === 'fr' && !signedIn && (
+          <section className="mx-auto max-w-6xl px-5 pb-16">
+            <motion.div {...rise} className="flex flex-col items-center gap-6 rounded-[32px] bg-[var(--mint-soft)] p-7 text-center md:flex-row md:p-10 md:text-start">
+              <div className="flex-1">
+                <h2 className="font-display text-3xl font-extrabold">{t.freeLesson.title}</h2>
+                <p className="mt-2 text-lg text-[var(--ink-soft)]">{t.freeLesson.sub}</p>
+                <ul className="mt-4 flex flex-wrap justify-center gap-2 md:justify-start">
+                  {t.freeLesson.points.map(p => <li key={p} className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-sm font-semibold"><Check className="h-4 w-4 text-[var(--mint)]" />{p}</li>)}
+                </ul>
+              </div>
+              <Link to={FREE_LESSON_PATH} onClick={() => track('free_lesson_click', { from: 'section' })}
+                className="btn-press inline-flex shrink-0 items-center gap-2 rounded-2xl bg-[var(--gold)] px-7 py-4 text-lg font-bold text-[var(--ink)]">
+                {t.freeLesson.cta} <Arrow className="h-5 w-5" />
+              </Link>
+            </motion.div>
+          </section>
+        )}
 
         <InstallSection t={t.app} />
 
